@@ -41,7 +41,7 @@ function timeAgo(iso) {
 
 // ピンを地図に置く。ラベルで一目で分かるようにする
 function addPinToMap(pin, photoUrl, author, avatarUrl, reactions) {
-  const label = pin.body ? pin.body.slice(0, 8) : '写真';
+  const label = pin.body ? pin.body.slice(0, 14) : '写真';
   const icon = L.divIcon({
     className: '',
     html: '<div class="pin-marker' + (pin.photo_path ? ' photo' : '') + '"></div>',
@@ -54,8 +54,12 @@ function addPinToMap(pin, photoUrl, author, avatarUrl, reactions) {
     if (!el) return;
     if (seenPins.has(pin.id)) el.classList.add('seen');
     const img = document.createElement('img'); img.src = avatarUrl || '';
-    const span = document.createElement('span'); span.textContent = label;
+    const span = document.createElement('span'); span.className = 'pin-label'; span.textContent = label;
     el.append(img, span);
+    if (photoUrl) {
+      const thumb = document.createElement('img'); thumb.className = 'pin-thumb'; thumb.src = photoUrl;
+      el.appendChild(thumb);
+    }
   });
   marker.on('popupopen', () => {
     markSeen(pin.id);

@@ -32,7 +32,7 @@ button{font-family:inherit;}
 .pin-marker{display:flex;align-items:center;gap:6px;background:#fff;color:var(--ink);border:none;border-radius:999px;padding:3px 11px 3px 3px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px rgba(60,64,67,.35);}
 .pin-marker img{width:24px;height:24px;border-radius:50%;object-fit:cover;background:#e8f0fe;}
 .pin-marker.photo{box-shadow:0 2px 8px rgba(107,70,193,.5);outline:2px solid #a78bfa;}
-.pin-marker.seen{opacity:.45;}
+.pin-marker.seen{opacity:.55;padding:3px;}
 .pin-photo{width:220px;max-width:100%;border-radius:14px;display:block;margin-top:8px;}
 .leaflet-popup-content-wrapper{border-radius:20px;box-shadow:0 8px 28px rgba(0,0,0,.28);}
 .leaflet-popup-content{margin:16px;font-family:inherit;font-size:14px;line-height:1.5;}
@@ -71,3 +71,7 @@ button{font-family:inherit;}
 
 .leaflet-div-icon{background:transparent;border:none;width:auto !important;height:auto !important;}
 .pin-marker{transform:translate(-50%,-100%);}
+
+.pin-marker .pin-thumb{width:34px;height:34px;border-radius:10px;object-fit:cover;}
+.pin-marker.seen .pin-label,.pin-marker.seen .pin-thumb{display:none;}
+.pin-marker.seen img{width:20px;height:20px;}
