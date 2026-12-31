@@ -530,3 +530,9 @@ document.querySelectorAll('#bottom-nav button').forEach(btn => {
     if (page !== 'map' && !currentUser) statusEl.textContent = 'ログインすると使えます';
   });
 });
+
+// アイコンを選んだら保存前にプレビュー
+document.getElementById('account-avatar-input').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (file) document.getElementById('account-avatar').src = URL.createObjectURL(file);
+});
