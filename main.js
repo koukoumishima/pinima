@@ -53,6 +53,8 @@ document.getElementById('pin-button').addEventListener('click', () => {
 
   // 一言を聞く（仮の入力方法。あとでちゃんとした入力欄にする）
   const text = prompt('一言どうぞ');
+  // 入力後にキーボードが残ることがあるので、フォーカスを外す
+  if (document.activeElement) document.activeElement.blur();
   if (!text) return;
 
   // 現在地にピンを置いて、一言を表示する
