@@ -189,7 +189,7 @@ authLoginBtn.addEventListener('click', async () => {
     email: email,
     options: { emailRedirectTo: window.location.href }
   });
-  authStatus.textContent = error ? '送信に失敗しました' : 'メールを確認してください';
+  authStatus.textContent = error ? '送信に失敗しました: ' + error.message : 'メールを確認してください';
 });
 
 // ログアウト
