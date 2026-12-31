@@ -211,7 +211,6 @@ const composer = document.getElementById('composer');
 const composerInput = document.getElementById('composer-input');
 const composerPhoto = document.getElementById('composer-photo');
 const composerPhotoName = document.getElementById('composer-photo-name');
-});
 composerPhoto.addEventListener('change', () => {
   composerPhotoName.textContent = composerPhoto.files[0] ? '写真あり' : '';
 });
