@@ -9,6 +9,10 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 }).addTo(map);
 
+// 現在地を覚えておく変数。まだ取れていないので null（空っぽ）
+let myLat = null;
+let myLng = null;
+
 // 状況表示の要素を取ってくる
 const statusEl = document.getElementById('status');
 
@@ -20,6 +24,8 @@ navigator.geolocation.getCurrentPosition(
   (position) => {
     const lat = position.coords.latitude;
     const lng = position.coords.longitude;
+    myLat = lat;
+    myLng = lng;
 
     // 現在地に印を置く
     L.marker([lat, lng]).addTo(map)
@@ -36,3 +42,22 @@ navigator.geolocation.getCurrentPosition(
     statusEl.textContent = '現在地を取得できませんでした（許可を確認してください）';
   }
 );
+
+// ボタンが押されたらピンを置く
+// addEventListener は「この出来事が起きたら、この関数を呼んで」という予約
+document.getElementById('pin-button').addEventListener('click', () => {
+  if (myLat === null) {
+    statusEl.textContent = '現在地がまだ取れていません';
+    return;
+  }
+
+  // 一言を聞く（仮の入力方法。あとでちゃんとした入力欄にする）
+  const text = prompt('一言どうぞ');
+  if (!text) return;
+
+  // 現在地にピンを置いて、一言を表示する
+  // まだ保存していないので、再読み込みすると消える
+  L.marker([myLat, myLng]).addTo(map)
+    .bindPopup(text)
+    .openPopup();
+});
