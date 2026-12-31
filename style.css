@@ -109,3 +109,22 @@ html, body {
 #auth-email { width: 150px; font-size: 14px; padding: 6px 8px; border: 1px solid #ccc; border-radius: 8px; }
 #auth-box button { border: none; border-radius: 8px; padding: 7px 10px; font-weight: bold; cursor: pointer; background: #2b6cb0; color: #fff; }
 #auth-logout { background: #eee !important; color: #333 !important; }
+
+/* 友達まわり */
+#friends-box {
+  position: fixed; top: 64px; right: 12px; z-index: 1000;
+  background: rgba(255,255,255,0.94); padding: 8px 10px; border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25); font-size: 13px; max-width: 240px;
+}
+#invite-button { border: none; border-radius: 8px; padding: 7px 10px; font-weight: bold; cursor: pointer; background: #2b6cb0; color: #fff; }
+#friends-list { margin-top: 6px; color: #333; }
+#invite-banner {
+  position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 1100;
+  background: #fff; padding: 12px 16px; border-radius: 14px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.35); font-size: 14px;
+  display: flex; gap: 8px; align-items: center;
+}
+#invite-banner[hidden] { display: none; }
+#invite-banner button { border: none; border-radius: 8px; padding: 7px 12px; font-weight: bold; cursor: pointer; }
+#invite-accept { background: #2b6cb0; color: #fff; }
+#invite-decline { background: #eee; color: #333; }

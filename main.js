@@ -25,13 +25,18 @@ function addPinToMap(lat, lng, text) {
   // textContent（ただの文字として扱う指定）を通してから渡す
   const popupEl = document.createElement('div');
   popupEl.textContent = text;
-  L.marker([lat, lng]).addTo(map)
+  const marker = L.marker([lat, lng]).addTo(map)
     .bindPopup(popupEl);
+  pinMarkers.push(marker);
+  return marker;
 }
 
 // 保存済みのピンを読み込んで地図に置く
 // async / await は「返事が来るまで待ってから次へ進む」書き方
+let pinMarkers = [];
 async function loadPins() {
+  for (const m of pinMarkers) map.removeLayer(m);
+  pinMarkers = [];
   const { data, error } = await supabaseClient
     .from('pins')
     .select('*')
@@ -44,7 +49,6 @@ async function loadPins() {
     addPinToMap(pin.lat, pin.lng, pin.body);
   }
 }
-loadPins();
 
 // 現在地を覚えておく変数。まだ取れていないので null（空っぽ）
 let myLat = null;
@@ -104,11 +108,15 @@ function closeComposer() {
 document.getElementById('composer-post').addEventListener('click', async () => {
   const text = composerInput.value.trim();
   if (!text) return;
+  if (!currentUser) {
+    statusEl.textContent = 'ピンを置くにはログインが必要です';
+    return;
+  }
 
   // Supabase の pins テーブルに1行追加する。返事を await で待つ
   const { error } = await supabaseClient
     .from('pins')
-    .insert({ body: text, lat: myLat, lng: myLng, user_id: currentUser ? currentUser.id : null });
+    .insert({ body: text, lat: myLat, lng: myLng, user_id: currentUser.id });
 
   if (error) {
     statusEl.textContent = '保存に失敗しました';
@@ -141,6 +149,13 @@ const authLogoutBtn = document.getElementById('auth-logout');
 
 // ログイン状態に合わせて表示を切り替える
 function renderAuth() {
+  document.getElementById('friends-box').hidden = !currentUser;
+  loadPins();
+  if (currentUser) {
+    ensureProfile();
+    loadFriends();
+    checkInviteParam();
+  }
   if (currentUser) {
     authStatus.textContent = currentUser.email;
     authEmail.hidden = true;
@@ -180,4 +195,76 @@ authLoginBtn.addEventListener('click', async () => {
 // ログアウト
 authLogoutBtn.addEventListener('click', async () => {
   await supabaseClient.auth.signOut();
+});
+
+// ---- プロフィール（表示名） ----
+async function ensureProfile() {
+  const { data } = await supabaseClient
+    .from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
+  if (!data) {
+    const name = prompt('表示名を決めてください');
+    if (name) {
+      await supabaseClient.from('profiles')
+        .insert({ id: currentUser.id, display_name: name.trim() });
+    }
+  }
+}
+
+// ---- 友達リスト ----
+async function loadFriends() {
+  const listEl = document.getElementById('friends-list');
+  const { data: friendships, error } = await supabaseClient
+    .from('friendships').select('*').eq('status', 'accepted');
+  if (error || !friendships || friendships.length === 0) {
+    listEl.textContent = 'まだ友達がいません';
+    return;
+  }
+  const friendIds = friendships.map(f =>
+    f.requester_id === currentUser.id ? f.addressee_id : f.requester_id);
+  const { data: profiles } = await supabaseClient
+    .from('profiles').select('*').in('id', friendIds);
+  const names = (profiles || []).map(p => p.display_name);
+  listEl.textContent = '友達: ' + (names.length ? names.join('、') : friendIds.length + '人');
+}
+
+// ---- 招待リンク ----
+document.getElementById('invite-button').addEventListener('click', async () => {
+  const { data, error } = await supabaseClient
+    .from('invites').insert({ creator_id: currentUser.id })
+    .select().single();
+  if (error) {
+    statusEl.textContent = '招待リンクの作成に失敗しました';
+    return;
+  }
+  const url = window.location.origin + window.location.pathname + '?invite=' + data.token;
+  try {
+    await navigator.clipboard.writeText(url);
+    statusEl.textContent = '招待リンクをコピーしました';
+  } catch (e) {
+    prompt('このリンクを友達に送ってください', url);
+  }
+});
+
+function checkInviteParam() {
+  const token = new URLSearchParams(window.location.search).get('invite');
+  if (token) document.getElementById('invite-banner').hidden = false;
+}
+
+document.getElementById('invite-accept').addEventListener('click', async () => {
+  const token = new URLSearchParams(window.location.search).get('invite');
+  const { error } = await supabaseClient.rpc('accept_invite', { invite_token: token });
+  document.getElementById('invite-banner').hidden = true;
+  history.replaceState(null, '', window.location.pathname);
+  if (error) {
+    statusEl.textContent = '招待の受け取りに失敗しました';
+    return;
+  }
+  statusEl.textContent = '繋がりました';
+  loadFriends();
+  loadPins();
+});
+
+document.getElementById('invite-decline').addEventListener('click', () => {
+  document.getElementById('invite-banner').hidden = true;
+  history.replaceState(null, '', window.location.pathname);
 });
