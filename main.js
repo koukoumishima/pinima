@@ -319,7 +319,7 @@ const authLogoutBtn = document.getElementById('auth-logout');
 
 // ログイン状態に合わせて表示を切り替える
 function renderAuth() {
-  document.getElementById('friends-box').hidden = !currentUser;
+  document.getElementById('friends-box').hidden = !currentUser || !document.querySelector('#bottom-nav button[data-page="friends"]').classList.contains('active');
   loadPins();
   if (currentUser) {
     ensureProfile();
