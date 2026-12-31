@@ -513,3 +513,20 @@ document.getElementById('account-save').addEventListener('click', async () => {
   statusEl.textContent = 'アカウントを保存しました';
   openAccount(); loadFriends();
 });
+
+// 下のナビでページ切り替え
+document.querySelectorAll('#bottom-nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#bottom-nav button').forEach(b => b.classList.toggle('active', b === btn));
+    const page = btn.dataset.page;
+    document.getElementById('friends-box').hidden = page !== 'friends' || !currentUser;
+    const panel = document.getElementById('account-panel');
+    if (page === 'account' && currentUser) {
+      panel.hidden = false;
+      document.getElementById('account-button').click();
+    } else {
+      panel.hidden = true;
+    }
+    if (page !== 'map' && !currentUser) statusEl.textContent = 'ログインすると使えます';
+  });
+});

@@ -88,3 +88,12 @@ button{font-family:inherit;}
 .pin-marker.seen .pin-bubble img{width:20px;height:20px;}
 .pin-marker.seen .pin-tip{width:8px;height:8px;margin-top:-6px;}
 #status:empty{display:none;}
+
+#bottom-nav{position:fixed;left:12px;right:12px;bottom:12px;z-index:1050;display:flex;background:rgba(255,255,255,.96);border-radius:999px;box-shadow:0 4px 20px rgba(60,64,67,.3);padding:6px;backdrop-filter:blur(10px);}
+#bottom-nav button{flex:1;border:none;background:transparent;border-radius:999px;padding:11px;font-size:14px;font-weight:700;color:var(--sub);cursor:pointer;}
+#bottom-nav button.active{background:#e8f0fe;color:var(--blue);}
+#pin-button{bottom:84px;}
+#dev-jump{bottom:84px;}
+#status{bottom:150px;}
+#friends-box,#account-panel{top:auto;bottom:84px;left:12px;right:12px;width:auto;max-width:none;max-height:70vh;overflow:auto;border-radius:24px;padding:20px;}
+#friends-box{position:fixed;z-index:1040;background:#fff;box-shadow:0 8px 28px rgba(0,0,0,.28);}
