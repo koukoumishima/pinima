@@ -30,3 +30,7 @@ create policy "step3 anyone can insert pins"
   on public.pins for insert
   to anon, authenticated
   with check (true);
+
+-- ステップ4: ピンに投稿者を紐づける列を追加
+alter table public.pins
+  add column user_id uuid references auth.users (id);

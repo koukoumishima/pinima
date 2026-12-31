@@ -108,7 +108,7 @@ document.getElementById('composer-post').addEventListener('click', async () => {
   // Supabase の pins テーブルに1行追加する。返事を await で待つ
   const { error } = await supabaseClient
     .from('pins')
-    .insert({ body: text, lat: myLat, lng: myLng });
+    .insert({ body: text, lat: myLat, lng: myLng, user_id: currentUser ? currentUser.id : null });
 
   if (error) {
     statusEl.textContent = '保存に失敗しました';
@@ -130,4 +130,54 @@ document.getElementById('dev-jump').addEventListener('click', () => {
   myLng = 139.6845;
   map.setView([myLat, myLng], 16);
   statusEl.textContent = '開発用：駒場の座標を使っています';
+});
+
+// ---- ログイン（メールにリンクを送る方式。パスワード不要） ----
+let currentUser = null;
+const authStatus = document.getElementById('auth-status');
+const authEmail = document.getElementById('auth-email');
+const authLoginBtn = document.getElementById('auth-login');
+const authLogoutBtn = document.getElementById('auth-logout');
+
+// ログイン状態に合わせて表示を切り替える
+function renderAuth() {
+  if (currentUser) {
+    authStatus.textContent = currentUser.email;
+    authEmail.hidden = true;
+    authLoginBtn.hidden = true;
+    authLogoutBtn.hidden = false;
+  } else {
+    authStatus.textContent = '未ログイン';
+    authEmail.hidden = false;
+    authLoginBtn.hidden = false;
+    authLogoutBtn.hidden = true;
+  }
+}
+
+// ページを開いた時点でログイン済みか確認する
+supabaseClient.auth.getSession().then(({ data }) => {
+  currentUser = data.session ? data.session.user : null;
+  renderAuth();
+});
+
+// ログイン・ログアウトの変化を監視する
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  currentUser = session ? session.user : null;
+  renderAuth();
+});
+
+// メールにログインリンクを送る
+authLoginBtn.addEventListener('click', async () => {
+  const email = authEmail.value.trim();
+  if (!email) return;
+  const { error } = await supabaseClient.auth.signInWithOtp({
+    email: email,
+    options: { emailRedirectTo: window.location.href }
+  });
+  authStatus.textContent = error ? '送信に失敗しました' : 'メールを確認してください';
+});
+
+// ログアウト
+authLogoutBtn.addEventListener('click', async () => {
+  await supabaseClient.auth.signOut();
 });
