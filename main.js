@@ -52,13 +52,16 @@ function addPinToMap(pin, photoUrl, author, avatarUrl, reactions) {
   const el = marker.getElement() && marker.getElement().querySelector('.pin-marker');
   if (el) {
     if (seenPins.has(pin.id)) el.classList.add('seen');
+    const bubble = document.createElement('div'); bubble.className = 'pin-bubble';
     const img = document.createElement('img'); img.src = avatarUrl || '';
     const span = document.createElement('span'); span.className = 'pin-label'; span.textContent = label;
-    el.append(img, span);
+    bubble.append(img, span);
     if (photoUrl) {
       const thumb = document.createElement('img'); thumb.className = 'pin-thumb'; thumb.src = photoUrl;
-      el.appendChild(thumb);
+      bubble.appendChild(thumb);
     }
+    const tip = document.createElement('div'); tip.className = 'pin-tip';
+    el.append(bubble, tip);
   }
   marker.on('popupopen', () => {
     markSeen(pin.id);
@@ -79,21 +82,6 @@ function addPinToMap(pin, photoUrl, author, avatarUrl, reactions) {
     const pimg = document.createElement('img'); pimg.src = photoUrl; pimg.className = 'pin-photo';
     div.appendChild(pimg);
   }
-  const kinds = [['tasukatta','助かった'],['wakaru','わかる'],['imaiku','今行く']];
-  const rbox = document.createElement('div'); rbox.className = 'pin-reactions';
-  for (const [kind, labelText] of kinds) {
-    const count = (reactions || []).filter(r => r.pin_id === pin.id && r.kind === kind).length;
-    const btn = document.createElement('button');
-    btn.textContent = labelText + (count ? ' ' + count : '');
-    btn.addEventListener('click', async () => {
-      const mine = (reactions || []).some(r => r.pin_id === pin.id && r.kind === kind && currentUser && r.user_id === currentUser.id);
-      if (mine) await supabaseClient.from('reactions').delete().eq('pin_id', pin.id).eq('kind', kind).eq('user_id', currentUser.id);
-      else await supabaseClient.from('reactions').insert({ pin_id: pin.id, user_id: currentUser.id, kind });
-      loadPins();
-    });
-    rbox.appendChild(btn);
-  }
-  div.appendChild(rbox);
   const cbox = document.createElement('div'); cbox.className = 'pin-comments';
   const pinComments = (window.__pinComments || []).filter(c => c.pin_id === pin.id);
   for (const c of pinComments) {

@@ -75,3 +75,15 @@ button{font-family:inherit;}
 .pin-marker .pin-thumb{width:34px;height:34px;border-radius:10px;object-fit:cover;}
 .pin-marker.seen .pin-label,.pin-marker.seen .pin-thumb{display:none;}
 .pin-marker.seen img{width:20px;height:20px;}
+
+.pin-marker{background:transparent;box-shadow:none;flex-direction:column;gap:4px;padding:0;align-items:center;}
+.pin-bubble{display:flex;align-items:center;gap:6px;background:#fff;border-radius:16px;padding:5px 11px 5px 5px;box-shadow:0 3px 12px rgba(60,64,67,.35);font-size:12px;font-weight:700;}
+.pin-bubble img{width:24px;height:24px;border-radius:50%;object-fit:cover;background:#e8f0fe;}
+.pin-bubble .pin-thumb{width:36px;height:36px;border-radius:10px;}
+.pin-tip{width:12px;height:12px;background:#fff;transform:rotate(45deg);margin-top:-8px;box-shadow:2px 2px 4px rgba(60,64,67,.2);}
+.pin-marker.photo .pin-bubble{outline:2px solid #a78bfa;}
+.pin-marker.seen{padding:0;}
+.pin-marker.seen .pin-bubble{padding:3px;border-radius:999px;}
+.pin-marker.seen .pin-label,.pin-marker.seen .pin-thumb{display:none;}
+.pin-marker.seen .pin-bubble img{width:20px;height:20px;}
+.pin-marker.seen .pin-tip{width:8px;height:8px;margin-top:-6px;}
