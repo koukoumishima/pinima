@@ -145,6 +145,7 @@ let currentUser = null;
 const authStatus = document.getElementById('auth-status');
 const authEmail = document.getElementById('auth-email');
 const authLoginBtn = document.getElementById('auth-login');
+const authGoogleBtn = document.getElementById('auth-google');
 const authLogoutBtn = document.getElementById('auth-logout');
 
 // ログイン状態に合わせて表示を切り替える
@@ -160,11 +161,13 @@ function renderAuth() {
     authStatus.textContent = currentUser.email;
     authEmail.hidden = true;
     authLoginBtn.hidden = true;
+    authGoogleBtn.hidden = true;
     authLogoutBtn.hidden = false;
   } else {
     authStatus.textContent = '未ログイン';
     authEmail.hidden = false;
     authLoginBtn.hidden = false;
+    authGoogleBtn.hidden = false;
     authLogoutBtn.hidden = true;
   }
 }
@@ -267,4 +270,13 @@ document.getElementById('invite-accept').addEventListener('click', async () => {
 document.getElementById('invite-decline').addEventListener('click', () => {
   document.getElementById('invite-banner').hidden = true;
   history.replaceState(null, '', window.location.pathname);
+});
+
+// Googleでログイン（メール送信制限を受けない）
+authGoogleBtn.addEventListener('click', async () => {
+  const { error } = await supabaseClient.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: window.location.href }
+  });
+  if (error) authStatus.textContent = 'Googleログインに失敗しました: ' + error.message;
 });
