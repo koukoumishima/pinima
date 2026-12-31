@@ -139,3 +139,11 @@ button:active{transform:scale(.96);}
 #composer-photo-label svg{width:27px;height:27px;}
 #composer-cancel svg{width:26px;height:26px;}
 #composer-post svg{width:26px;height:26px;}
+
+#composer{align-items:center;}
+#composer-input{height:48px;box-sizing:border-box;font-size:16px;}
+#composer-photo-label,#composer-cancel{width:48px;height:48px;}
+#composer-photo-label svg{width:30px;height:30px;}
+#composer-cancel svg{width:30px;height:30px;}
+#composer-post{width:48px;height:48px;}
+#composer-post svg{width:30px;height:30px;}
