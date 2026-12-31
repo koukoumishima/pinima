@@ -211,8 +211,6 @@ const composer = document.getElementById('composer');
 const composerInput = document.getElementById('composer-input');
 const composerPhoto = document.getElementById('composer-photo');
 const composerPhotoName = document.getElementById('composer-photo-name');
-document.querySelectorAll('#composer-chips button').forEach(btn => {
-  btn.addEventListener('click', () => { composerInput.value = btn.dataset.chip; });
 });
 composerPhoto.addEventListener('change', () => {
   composerPhotoName.textContent = composerPhoto.files[0] ? '写真あり' : '';
