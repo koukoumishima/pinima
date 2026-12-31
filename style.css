@@ -117,3 +117,4 @@ button:active{transform:scale(.96);}
 #bottom-nav svg{width:24px;height:24px;flex:none;}
 #composer,#friends-box,#account-panel{left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));box-sizing:border-box;}
 @keyframes sheet-in{from{transform:translateX(-50%) translateY(24px);opacity:0;}to{transform:translateX(-50%) translateY(0);opacity:1;}}
+.leaflet-tile-pane{filter:saturate(.35) brightness(1.06) contrast(.92);}
