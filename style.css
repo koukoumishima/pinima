@@ -58,3 +58,13 @@ html, body { margin:0; padding:0; height:100%; font-family: system-ui, -apple-sy
 .pin-reactions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
 .pin-reactions button{border:1px solid #cbd5e0;background:#fff;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;}
 .pin-delete{margin-top:8px;border:none;background:#fdecec;color:#b02b2b;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:12px;}
+
+.pin-marker{display:flex;align-items:center;gap:5px;padding:3px 9px 3px 3px;}
+.pin-marker img{width:22px;height:22px;border-radius:50%;object-fit:cover;background:#fff;}
+.pin-marker.seen{opacity:.45;}
+.pin-comments{margin-top:8px;border-top:1px solid #eee;padding-top:6px;max-height:160px;overflow:auto;}
+.pin-comment{font-size:13px;padding:3px 0;}
+.pin-comment b{margin-right:6px;}
+.pin-comment-form{display:flex;gap:6px;margin-top:6px;}
+.pin-comment-form input{flex:1;font-size:14px;padding:6px 8px;border:1px solid #ccc;border-radius:8px;min-width:0;}
+.pin-comment-form button{border:none;background:#2b6cb0;color:#fff;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;}

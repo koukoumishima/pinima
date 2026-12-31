@@ -2,6 +2,7 @@
 // setView([緯度, 経度], ズーム) で、最初にどこをどれくらい寄って見せるか決める
 // ここは駒場キャンパスあたり、ズーム16（キャンパスが見えるくらい）
 const map = L.map('map', {
+  zoomControl: false,
   worldCopyJump: true, // 世界を一周してもピンが付いてくる
   maxBounds: [[-85, -180], [85, 180]],
   maxBoundsViscosity: 1.0
@@ -23,6 +24,13 @@ const supabaseClient = supabase.createClient(
   'sb_publishable_TV0-DiboWmoNrepUkyReLQ_efnHXUfT'
 );
 
+// 見たピンを自分のスマホだけに覚える
+const seenPins = new Set(JSON.parse(localStorage.getItem('pinima_seen') || '[]'));
+function markSeen(id) {
+  seenPins.add(id);
+  localStorage.setItem('pinima_seen', JSON.stringify([...seenPins].slice(-500)));
+}
+
 // 経過時間を「12分前」の形にする
 function timeAgo(iso) {
   const min = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
@@ -42,7 +50,16 @@ function addPinToMap(pin, photoUrl, author, avatarUrl, reactions) {
   const marker = L.marker([pin.lat, pin.lng], { icon }).addTo(map);
   marker.on('add', () => {
     const el = marker.getElement().querySelector('.pin-marker');
-    if (el) el.textContent = label;
+    if (!el) return;
+    if (seenPins.has(pin.id)) el.classList.add('seen');
+    const img = document.createElement('img'); img.src = avatarUrl || '';
+    const span = document.createElement('span'); span.textContent = label;
+    el.append(img, span);
+  });
+  marker.on('popupopen', () => {
+    markSeen(pin.id);
+    const el = marker.getElement() && marker.getElement().querySelector('.pin-marker');
+    if (el) el.classList.add('seen');
   });
   const div = document.createElement('div');
   const head = document.createElement('div'); head.className = 'pin-popup-head';
@@ -73,6 +90,24 @@ function addPinToMap(pin, photoUrl, author, avatarUrl, reactions) {
     rbox.appendChild(btn);
   }
   div.appendChild(rbox);
+  const cbox = document.createElement('div'); cbox.className = 'pin-comments';
+  const pinComments = (window.__pinComments || []).filter(c => c.pin_id === pin.id);
+  for (const c of pinComments) {
+    const row = document.createElement('div'); row.className = 'pin-comment';
+    const b = document.createElement('b'); b.textContent = c.authorName || '';
+    const s = document.createElement('span'); s.textContent = c.body;
+    row.append(b, s); cbox.appendChild(row);
+  }
+  const form = document.createElement('div'); form.className = 'pin-comment-form';
+  const input = document.createElement('input'); input.placeholder = 'コメント'; input.maxLength = 200;
+  const send = document.createElement('button'); send.textContent = '送る';
+  send.addEventListener('click', async () => {
+    const text = input.value.trim(); if (!text) return;
+    await supabaseClient.from('comments').insert({ pin_id: pin.id, user_id: currentUser.id, body: text });
+    loadPins();
+  });
+  form.append(input, send); cbox.appendChild(form);
+  div.appendChild(cbox);
   if (currentUser && pin.user_id === currentUser.id) {
     const del = document.createElement('button'); del.className = 'pin-delete'; del.textContent = 'このピンを消す';
     del.addEventListener('click', async () => {
@@ -117,6 +152,18 @@ async function loadPins() {
     }
   }
   const { data: reactions } = await supabaseClient.from('reactions').select('*');
+  const { data: comments } = await supabaseClient.from('comments').select('*').order('created_at');
+  const commentAuthorIds = [...new Set((comments || []).map(c => c.user_id))];
+  let commentProfiles = profiles;
+  const missing = commentAuthorIds.filter(id => !profiles.some(p => p.id === id));
+  if (missing.length) {
+    const res = await supabaseClient.from('profiles').select('*').in('id', missing);
+    commentProfiles = profiles.concat(res.data || []);
+  }
+  window.__pinComments = (comments || []).map(c => ({
+    ...c,
+    authorName: (commentProfiles.find(p => p.id === c.user_id) || {}).display_name || '名前未設定'
+  }));
   for (const pin of data) {
     addPinToMap(pin, urlByPath[pin.photo_path], profiles.find(p => p.id === pin.user_id), avatarById[pin.user_id], reactions || []);
   }
@@ -194,10 +241,26 @@ document.getElementById('pin-button').addEventListener('click', () => {
   }
   composer.hidden = false;
   composerInput.focus();
+  if (window.__adjustMarker) map.removeLayer(window.__adjustMarker);
+  window.__adjustMarker = L.marker([myLat, myLng], { draggable: true }).addTo(map)
+    .bindPopup('ドラッグで位置を微調整（100m以内）').openPopup();
+  window.__adjustMarker.on('dragend', () => {
+    const pos = window.__adjustMarker.getLatLng();
+    const dist = map.distance([myLat, myLng], pos);
+    if (dist > 100) {
+      const ratio = 100 / dist;
+      window.__adjustMarker.setLatLng([
+        myLat + (pos.lat - myLat) * ratio,
+        myLng + (pos.lng - myLng) * ratio
+      ]);
+      statusEl.textContent = '微調整は100m以内までです';
+    }
+  });
 });
 
 // 入力欄を閉じてキーボードも下げる
 function closeComposer() {
+  if (window.__adjustMarker) { map.removeLayer(window.__adjustMarker); window.__adjustMarker = null; }
   composer.hidden = true;
   composerInput.value = '';
   composerPhoto.value = '';
@@ -230,7 +293,10 @@ document.getElementById('composer-post').addEventListener('click', async () => {
   }
   const { error } = await supabaseClient
     .from('pins')
-    .insert({ body: text, lat: myLat, lng: myLng, user_id: currentUser.id, photo_path: photoPath });
+    .insert({ body: text,
+      lat: window.__adjustMarker ? window.__adjustMarker.getLatLng().lat : myLat,
+      lng: window.__adjustMarker ? window.__adjustMarker.getLatLng().lng : myLng,
+      user_id: currentUser.id, photo_path: photoPath });
 
   if (error) {
     statusEl.textContent = 'ピンの保存に失敗しました: ' + error.message;
