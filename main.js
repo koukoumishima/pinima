@@ -43,23 +43,38 @@ navigator.geolocation.getCurrentPosition(
   }
 );
 
-// ボタンが押されたらピンを置く
+// 入力欄の要素を取ってくる
+const composer = document.getElementById('composer');
+const composerInput = document.getElementById('composer-input');
+
+// ボタンが押されたら入力欄を開く
 // addEventListener は「この出来事が起きたら、この関数を呼んで」という予約
 document.getElementById('pin-button').addEventListener('click', () => {
   if (myLat === null) {
     statusEl.textContent = '現在地がまだ取れていません';
     return;
   }
+  composer.hidden = false;
+  composerInput.focus();
+});
 
-  // 一言を聞く（仮の入力方法。あとでちゃんとした入力欄にする）
-  const text = prompt('一言どうぞ');
-  // 入力後にキーボードが残ることがあるので、フォーカスを外す
-  if (document.activeElement) document.activeElement.blur();
+// 入力欄を閉じてキーボードも下げる
+function closeComposer() {
+  composer.hidden = true;
+  composerInput.value = '';
+  composerInput.blur();
+}
+
+// 「置く」が押されたら現在地にピンを置く
+// まだ保存していないので、再読み込みすると消える
+document.getElementById('composer-post').addEventListener('click', () => {
+  const text = composerInput.value.trim();
   if (!text) return;
-
-  // 現在地にピンを置いて、一言を表示する
-  // まだ保存していないので、再読み込みすると消える
   L.marker([myLat, myLng]).addTo(map)
     .bindPopup(text)
     .openPopup();
+  closeComposer();
 });
+
+// 「やめる」が押されたら閉じるだけ
+document.getElementById('composer-cancel').addEventListener('click', closeComposer);
