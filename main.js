@@ -191,22 +191,34 @@ navigator.geolocation.getCurrentPosition(
 );
 
 // 写真を縮小して描き直す（位置情報などの裏データが消える）
-function shrinkPhoto(file) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    const timer = setTimeout(() => reject(new Error('写真の読み込みに時間がかかっています')), 15000);
-    img.onerror = () => { clearTimeout(timer); reject(new Error('この写真は読み込めませんでした')); };
-    img.onload = () => {
-      clearTimeout(timer);
-      const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-      canvas.toBlob(resolve, 'image/jpeg', 0.82);
-    };
-    img.src = URL.createObjectURL(file);
-  });
+async function shrinkPhoto(file) {
+  // 大きい写真でも固まらないよう、ブラウザに縮小しながら読ませる
+  try {
+    const bitmap = await createImageBitmap(file, { resizeWidth: 1200, resizeQuality: 'high' });
+    const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    return await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.82));
+  } catch (e) {
+    return await new Promise((resolve, reject) => {
+      const img = new Image();
+      const timer = setTimeout(() => reject(new Error('写真の読み込みに時間がかかっています')), 15000);
+      img.onerror = () => { clearTimeout(timer); reject(new Error('この写真は読み込めませんでした')); };
+      img.onload = () => {
+        clearTimeout(timer);
+        const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(resolve, 'image/jpeg', 0.82);
+      };
+      img.src = URL.createObjectURL(file);
+    });
+  }
 }
 
 // 入力欄の要素を取ってくる
