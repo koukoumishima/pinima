@@ -118,3 +118,10 @@ button:active{transform:scale(.96);}
 #composer,#friends-box,#account-panel{left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));box-sizing:border-box;}
 @keyframes sheet-in{from{transform:translateX(-50%) translateY(24px);opacity:0;}to{transform:translateX(-50%) translateY(0);opacity:1;}}
 .leaflet-tile-pane{filter:saturate(.35) brightness(1.06) contrast(.92);}
+
+.leaflet-tile-pane{filter:saturate(.8) brightness(1.03) contrast(.97);}
+#pin-button{background:linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7);box-shadow:0 6px 20px rgba(238,42,123,.35);}
+#bottom-nav button.active{background:transparent;color:#ee2a7b;}
+#composer-post,#account-save,#profile-save,#invite-accept{background:linear-gradient(45deg,#ee2a7b,#6228d7);}
+.pin-bubble{border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7) border-box;}
+#app-title{background:linear-gradient(45deg,#ee2a7b,#6228d7);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;}
