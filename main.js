@@ -9,12 +9,46 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 }).addTo(map);
 
+// 状況表示の要素を取ってくる
+const statusEl = document.getElementById('status');
+
+// Supabase への接続。publishable キーは公開してよい鍵
+// （誰が何を見られるかはデータベース側のルール RLS で守る）
+const supabaseClient = supabase.createClient(
+  'https://yrpedoegvdmlwdlapbbo.supabase.co',
+  'sb_publishable_TV0-DiboWmoNrepUkyReLQ_efnHXUfT'
+);
+
+// ピンを地図に置く共通処理
+function addPinToMap(lat, lng, text) {
+  // 文字をそのまま渡すとHTMLとして解釈される危険があるので、
+  // textContent（ただの文字として扱う指定）を通してから渡す
+  const popupEl = document.createElement('div');
+  popupEl.textContent = text;
+  L.marker([lat, lng]).addTo(map)
+    .bindPopup(popupEl);
+}
+
+// 保存済みのピンを読み込んで地図に置く
+// async / await は「返事が来るまで待ってから次へ進む」書き方
+async function loadPins() {
+  const { data, error } = await supabaseClient
+    .from('pins')
+    .select('*')
+    .gt('expires_at', new Date().toISOString());
+  if (error) {
+    statusEl.textContent = 'ピンの読み込みに失敗しました';
+    return;
+  }
+  for (const pin of data) {
+    addPinToMap(pin.lat, pin.lng, pin.body);
+  }
+}
+loadPins();
+
 // 現在地を覚えておく変数。まだ取れていないので null（空っぽ）
 let myLat = null;
 let myLng = null;
-
-// 状況表示の要素を取ってくる
-const statusEl = document.getElementById('status');
 
 // 現在地をブラウザに聞く
 // 返事はすぐには来ないので、「成功したらこれ」「失敗したらこれ」という
@@ -67,16 +101,22 @@ function closeComposer() {
 
 // 「置く」が押されたら現在地にピンを置く
 // まだ保存していないので、再読み込みすると消える
-document.getElementById('composer-post').addEventListener('click', () => {
+document.getElementById('composer-post').addEventListener('click', async () => {
   const text = composerInput.value.trim();
   if (!text) return;
-  // 文字をそのまま渡すとHTMLとして解釈される危険があるので、
-  // textContent（ただの文字として扱う指定）を通してから渡す
-  const popupEl = document.createElement('div');
-  popupEl.textContent = text;
-  L.marker([myLat, myLng]).addTo(map)
-    .bindPopup(popupEl)
-    .openPopup();
+
+  // Supabase の pins テーブルに1行追加する。返事を await で待つ
+  const { error } = await supabaseClient
+    .from('pins')
+    .insert({ body: text, lat: myLat, lng: myLng });
+
+  if (error) {
+    statusEl.textContent = '保存に失敗しました';
+    return;
+  }
+
+  addPinToMap(myLat, myLng, text);
+  statusEl.textContent = 'ピンを保存しました';
   closeComposer();
 });
 

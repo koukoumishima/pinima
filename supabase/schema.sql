@@ -15,6 +15,9 @@ create table public.pins (
 -- 行ごとのアクセス制御（RLS）を有効にする
 alter table public.pins enable row level security;
 
+-- テーブル自体への出入り許可（RLSの前に必要な門番）
+grant select, insert on public.pins to anon, authenticated;
+
 -- ステップ3（ログインなし）の間だけ、読む・書くを許可する。
 -- 書き換え・削除は許可しない。
 -- ステップ5で友達限定のルールに置き換える。
