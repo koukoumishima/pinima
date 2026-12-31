@@ -10,8 +10,8 @@ const map = L.map('map', {
 
 // 地図の絵（タイル）を OpenStreetMap から読み込む
 // {z}/{x}/{y} は Leaflet が自動で埋めてくれる
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 19 }).addTo(map); <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-}).addTo(map);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 19 }).addTo(map);
+
 
 // 状況表示の要素を取ってくる
 const statusEl = document.getElementById('status');
