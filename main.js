@@ -89,6 +89,11 @@ navigator.geolocation.getCurrentPosition(
 // 入力欄の要素を取ってくる
 const composer = document.getElementById('composer');
 const composerInput = document.getElementById('composer-input');
+const composerPhoto = document.getElementById('composer-photo');
+const composerPhotoName = document.getElementById('composer-photo-name');
+composerPhoto.addEventListener('change', () => {
+  composerPhotoName.textContent = composerPhoto.files[0] ? '写真あり' : '';
+});
 
 // ボタンが押されたら入力欄を開く
 // addEventListener は「この出来事が起きたら、この関数を呼んで」という予約
@@ -116,7 +121,8 @@ function closeComposer() {
 // まだ保存していないので、再読み込みすると消える
 document.getElementById('composer-post').addEventListener('click', async () => {
   const text = composerInput.value.trim();
-  if (!text) return;
+  const photoFile = composerPhoto.files[0];
+  if (!text && !photoFile) return;
   if (!currentUser) {
     statusEl.textContent = 'ピンを置くにはログインが必要です';
     return;

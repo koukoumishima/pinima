@@ -55,7 +55,9 @@
 
   <!-- 一言の入力欄（最初は隠れている） -->
   <div id="composer" hidden>
-    <input id="composer-input" type="text" placeholder="一言どうぞ" maxlength="100">
+    <input id="composer-input" type="text" placeholder="一言どうぞ（写真だけでもOK）" maxlength="100">
+    <label id="composer-photo-label">写真<input id="composer-photo" type="file" accept="image/*" hidden></label>
+    <span id="composer-photo-name"></span>
     <button id="composer-post">置く</button>
     <button id="composer-cancel">やめる</button>
   </div>
