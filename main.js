@@ -123,7 +123,6 @@ async function loadPins() {
     statusEl.textContent = currentUser ? 'ピンの読み込みに失敗しました' : 'ログインすると友達のピンが見えます';
     return;
   }
-  if (currentUser && data.length === 0) statusEl.textContent = 'まだ今日のピンはありません';
   const paths = data.filter(p => p.photo_path).map(p => p.photo_path);
   const urlByPath = {};
   if (paths.length) {
@@ -184,7 +183,7 @@ navigator.geolocation.getCurrentPosition(
     // 地図を現在地へ寄せる
     map.setView([lat, lng], 16);
 
-    statusEl.textContent = '現在地を表示しています';
+    statusEl.textContent = '';
   },
   // 失敗したとき（許可されなかった、取得できなかった等）
   (error) => {

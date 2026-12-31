@@ -87,3 +87,4 @@ button{font-family:inherit;}
 .pin-marker.seen .pin-label,.pin-marker.seen .pin-thumb{display:none;}
 .pin-marker.seen .pin-bubble img{width:20px;height:20px;}
 .pin-marker.seen .pin-tip{width:8px;height:8px;margin-top:-6px;}
+#status:empty{display:none;}
