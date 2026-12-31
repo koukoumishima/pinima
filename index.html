@@ -23,10 +23,15 @@
   <!-- ログインまわり -->
   <div id="auth-box">
     <span id="auth-status">未ログイン</span>
-    <input id="auth-email" type="email" placeholder="メールアドレス">
-    <button id="auth-login">ログインリンクを送る</button>
     <button id="auth-google">Googleでログイン</button>
     <button id="auth-logout" hidden>ログアウト</button>
+  </div>
+
+  <!-- 表示名の登録（最初だけ） -->
+  <div id="profile-box" hidden>
+    <span>表示名を決めてください</span>
+    <input id="profile-name" type="text" placeholder="例: こうすけ" maxlength="30">
+    <button id="profile-save">保存</button>
   </div>
 
   <!-- 友達まわり -->

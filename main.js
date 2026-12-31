@@ -148,8 +148,6 @@ document.getElementById('dev-jump').addEventListener('click', () => {
 // ---- ログイン（メールにリンクを送る方式。パスワード不要） ----
 let currentUser = null;
 const authStatus = document.getElementById('auth-status');
-const authEmail = document.getElementById('auth-email');
-const authLoginBtn = document.getElementById('auth-login');
 const authGoogleBtn = document.getElementById('auth-google');
 const authLogoutBtn = document.getElementById('auth-logout');
 
@@ -164,14 +162,10 @@ function renderAuth() {
   }
   if (currentUser) {
     authStatus.textContent = currentUser.email;
-    authEmail.hidden = true;
-    authLoginBtn.hidden = true;
     authGoogleBtn.hidden = true;
     authLogoutBtn.hidden = false;
   } else {
     authStatus.textContent = '未ログイン';
-    authEmail.hidden = false;
-    authLoginBtn.hidden = false;
     authGoogleBtn.hidden = false;
     authLogoutBtn.hidden = true;
   }
@@ -189,34 +183,35 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
   renderAuth();
 });
 
-// メールにログインリンクを送る
-authLoginBtn.addEventListener('click', async () => {
-  const email = authEmail.value.trim();
-  if (!email) return;
-  const { error } = await supabaseClient.auth.signInWithOtp({
-    email: email,
-    options: { emailRedirectTo: window.location.href }
-  });
-  authStatus.textContent = error ? '送信に失敗しました: ' + error.message : 'メールを確認してください';
-});
-
 // ログアウト
 authLogoutBtn.addEventListener('click', async () => {
   await supabaseClient.auth.signOut();
 });
 
 // ---- プロフィール（表示名） ----
+let profileChecked = false;
 async function ensureProfile() {
+  if (profileChecked) return;
+  profileChecked = true;
   const { data } = await supabaseClient
     .from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
   if (!data) {
-    const name = prompt('表示名を決めてください');
-    if (name) {
-      await supabaseClient.from('profiles')
-        .insert({ id: currentUser.id, display_name: name.trim() });
-    }
+    document.getElementById('profile-box').hidden = false;
+    document.getElementById('profile-name').focus();
   }
 }
+
+document.getElementById('profile-save').addEventListener('click', async () => {
+  const name = document.getElementById('profile-name').value.trim();
+  if (!name) return;
+  const { error } = await supabaseClient.from('profiles')
+    .insert({ id: currentUser.id, display_name: name });
+  if (!error) {
+    document.getElementById('profile-box').hidden = true;
+    statusEl.textContent = '表示名を保存しました';
+    loadFriends();
+  }
+});
 
 // ---- 友達リスト ----
 async function loadFriends() {
@@ -249,7 +244,7 @@ document.getElementById('invite-button').addEventListener('click', async () => {
     await navigator.clipboard.writeText(url);
     statusEl.textContent = '招待リンクをコピーしました';
   } catch (e) {
-    prompt('このリンクを友達に送ってください', url);
+    statusEl.textContent = '招待リンク: ' + url;
   }
 });
 
