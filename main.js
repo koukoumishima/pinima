@@ -45,7 +45,8 @@ function addPinToMap(pin, photoUrl, author, avatarUrl, reactions) {
   const icon = L.divIcon({
     className: '',
     html: '<div class="pin-marker' + (pin.photo_path ? ' photo' : '') + '"></div>',
-    iconSize: null
+    iconSize: [0, 0],
+    iconAnchor: [0, 0]
   });
   const marker = L.marker([pin.lat, pin.lng], { icon }).addTo(map);
   marker.on('add', () => {
