@@ -8,3 +8,31 @@ const map = L.map('map').setView([35.6595, 139.6845], 16);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 }).addTo(map);
+
+// 状況表示の要素を取ってくる
+const statusEl = document.getElementById('status');
+
+// 現在地をブラウザに聞く
+// 返事はすぐには来ないので、「成功したらこれ」「失敗したらこれ」という
+// 関数を渡しておく。これをコールバック（後で呼んでもらう関数）と呼ぶ
+navigator.geolocation.getCurrentPosition(
+  // 成功したとき。position に緯度・経度が入っている
+  (position) => {
+    const lat = position.coords.latitude;
+    const lng = position.coords.longitude;
+
+    // 現在地に印を置く
+    L.marker([lat, lng]).addTo(map)
+      .bindPopup('今ここ')
+      .openPopup();
+
+    // 地図を現在地へ寄せる
+    map.setView([lat, lng], 16);
+
+    statusEl.textContent = '現在地を表示しています';
+  },
+  // 失敗したとき（許可されなかった、取得できなかった等）
+  (error) => {
+    statusEl.textContent = '現在地を取得できませんでした（許可を確認してください）';
+  }
+);
