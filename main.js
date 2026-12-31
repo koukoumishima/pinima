@@ -192,9 +192,12 @@ navigator.geolocation.getCurrentPosition(
 
 // 写真を縮小して描き直す（位置情報などの裏データが消える）
 function shrinkPhoto(file) {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const img = new Image();
+    const timer = setTimeout(() => reject(new Error('写真の読み込みに時間がかかっています')), 15000);
+    img.onerror = () => { clearTimeout(timer); reject(new Error('この写真は読み込めませんでした')); };
     img.onload = () => {
+      clearTimeout(timer);
       const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
       const canvas = document.createElement('canvas');
       canvas.width = Math.round(img.width * scale);
@@ -271,7 +274,10 @@ document.getElementById('composer-post').addEventListener('click', async () => {
   let photoPath = null;
   if (photoFile) {
     statusEl.textContent = '写真をアップロードしています…';
-    const blob = await shrinkPhoto(photoFile);
+    let blob;
+    try { blob = await shrinkPhoto(photoFile); }
+    catch (e) { statusEl.textContent = e.message; return; }
+    if (!blob) { statusEl.textContent = '写真の変換に失敗しました'; return; }
     photoPath = currentUser.id + '/' + crypto.randomUUID() + '.jpg';
     const { error: upError } = await supabaseClient.storage
       .from('pin-photos').upload(photoPath, blob, { contentType: 'image/jpeg' });
