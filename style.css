@@ -152,3 +152,14 @@ html,body{height:100dvh;}
 #bottom-nav{padding-bottom:calc(6px + env(safe-area-inset-bottom));}
 #app-title{background:none;color:#0f172a;-webkit-text-fill-color:#0f172a;}
 .pin-bubble{box-shadow:0 3px 10px rgba(15,23,42,.16);}
+
+#app-title{background:transparent !important;box-shadow:none !important;}
+.pin-bubble{max-width:190px;}
+.pin-bubble .pin-thumb{width:34px !important;height:34px !important;flex:none;border-radius:9px;}
+.pin-bubble img:first-child{width:26px;height:26px;flex:none;}
+.pin-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;}
+#composer-photo-label svg{width:32px !important;height:32px !important;}
+#composer-cancel svg{width:30px !important;height:30px !important;}
+#composer-post{width:52px;height:52px;}
+#composer-post svg{width:28px !important;height:28px !important;}
+body.composing #pin-button,body.composing #bottom-nav,body.composing #dev-jump{display:none;}

@@ -227,6 +227,7 @@ document.getElementById('pin-button').addEventListener('click', () => {
     return;
   }
   composer.hidden = false;
+  document.body.classList.add('composing');
   composerInput.focus();
   if (window.__adjustMarker) map.removeLayer(window.__adjustMarker);
   window.__adjustMarker = L.marker([myLat, myLng], { draggable: true }).addTo(map)
@@ -249,6 +250,7 @@ document.getElementById('pin-button').addEventListener('click', () => {
 function closeComposer() {
   if (window.__adjustMarker) { map.removeLayer(window.__adjustMarker); window.__adjustMarker = null; }
   composer.hidden = true;
+  document.body.classList.remove('composing');
   composerInput.value = '';
   composerPhoto.value = '';
   composerPhotoName.textContent = '';
