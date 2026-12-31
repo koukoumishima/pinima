@@ -445,9 +445,9 @@ document.getElementById('invite-decline').addEventListener('click', () => {
 authGoogleBtn.addEventListener('click', async () => {
   const { error } = await supabaseClient.auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo: window.location.href }
+    options: { redirectTo: window.location.origin + window.location.pathname }
   });
-  if (error) authStatus.textContent = 'Googleログインに失敗しました: ' + error.message;
+  if (error) statusEl.textContent = 'Googleログインに失敗しました: ' + error.message;
 });
 
 // ---- アカウント管理 ----
