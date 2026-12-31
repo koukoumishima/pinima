@@ -131,3 +131,6 @@ button:active{transform:scale(.96);}
 #composer-post,#account-save,#profile-save,#invite-accept{background:linear-gradient(120deg,#2b4c7e,#e8734a);}
 .pin-bubble{border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(120deg,#2b4c7e,#e8734a) border-box;}
 #app-title{background:linear-gradient(120deg,#2b4c7e,#e8734a);-webkit-background-clip:text;background-clip:text;color:transparent;}
+
+#composer-photo-label,#composer-post,#composer-cancel{display:flex;align-items:center;justify-content:center;width:46px;height:46px;padding:0;border-radius:50%;flex:none;}
+#composer-photo-label svg,#composer-post svg,#composer-cancel svg{width:22px;height:22px;}
