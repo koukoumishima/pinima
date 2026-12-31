@@ -24,11 +24,15 @@ const supabaseClient = supabase.createClient(
 );
 
 // ピンを地図に置く共通処理
-function addPinToMap(lat, lng, text) {
-  // 文字をそのまま渡すとHTMLとして解釈される危険があるので、
-  // textContent（ただの文字として扱う指定）を通してから渡す
+function addPinToMap(lat, lng, text, photoUrl) {
   const popupEl = document.createElement('div');
   popupEl.textContent = text;
+  if (photoUrl) {
+    const img = document.createElement('img');
+    img.src = photoUrl;
+    img.className = 'pin-photo';
+    popupEl.appendChild(img);
+  }
   const marker = L.marker([lat, lng]).addTo(map)
     .bindPopup(popupEl);
   pinMarkers.push(marker);
@@ -50,8 +54,14 @@ async function loadPins() {
     statusEl.textContent = currentUser ? 'ピンの読み込みに失敗しました' : 'ログインすると友達のピンが見えます';
     return;
   }
+  const paths = data.filter(p => p.photo_path).map(p => p.photo_path);
+  const urlByPath = {};
+  if (paths.length) {
+    const { data: signed } = await supabaseClient.storage.from('pin-photos').createSignedUrls(paths, 3600);
+    (signed || []).forEach(s => { if (s.signedUrl) urlByPath[s.path] = s.signedUrl; });
+  }
   for (const pin of data) {
-    addPinToMap(pin.lat, pin.lng, pin.body);
+    addPinToMap(pin.lat, pin.lng, pin.body, urlByPath[pin.photo_path]);
   }
 }
 
@@ -86,6 +96,22 @@ navigator.geolocation.getCurrentPosition(
   }
 );
 
+// 写真を縮小して描き直す（位置情報などの裏データが消える）
+function shrinkPhoto(file) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(resolve, 'image/jpeg', 0.82);
+    };
+    img.src = URL.createObjectURL(file);
+  });
+}
+
 // 入力欄の要素を取ってくる
 const composer = document.getElementById('composer');
 const composerInput = document.getElementById('composer-input');
@@ -114,6 +140,8 @@ document.getElementById('pin-button').addEventListener('click', () => {
 function closeComposer() {
   composer.hidden = true;
   composerInput.value = '';
+  composerPhoto.value = '';
+  composerPhotoName.textContent = '';
   composerInput.blur();
 }
 
@@ -128,17 +156,28 @@ document.getElementById('composer-post').addEventListener('click', async () => {
     return;
   }
 
-  // Supabase の pins テーブルに1行追加する。返事を await で待つ
+  let photoPath = null;
+  if (photoFile) {
+    statusEl.textContent = '写真をアップロードしています…';
+    const blob = await shrinkPhoto(photoFile);
+    photoPath = currentUser.id + '/' + crypto.randomUUID() + '.jpg';
+    const { error: upError } = await supabaseClient.storage
+      .from('pin-photos').upload(photoPath, blob, { contentType: 'image/jpeg' });
+    if (upError) {
+      statusEl.textContent = '写真のアップロードに失敗しました: ' + upError.message;
+      return;
+    }
+  }
   const { error } = await supabaseClient
     .from('pins')
-    .insert({ body: text, lat: myLat, lng: myLng, user_id: currentUser.id });
+    .insert({ body: text, lat: myLat, lng: myLng, user_id: currentUser.id, photo_path: photoPath });
 
   if (error) {
-    statusEl.textContent = '保存に失敗しました';
+    statusEl.textContent = 'ピンの保存に失敗しました: ' + error.message;
     return;
   }
 
-  addPinToMap(myLat, myLng, text);
+  loadPins();
   statusEl.textContent = 'ピンを保存しました';
   closeComposer();
 });
