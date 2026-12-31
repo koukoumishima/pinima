@@ -49,9 +49,8 @@ function addPinToMap(pin, photoUrl, author, avatarUrl, reactions) {
     iconAnchor: [0, 0]
   });
   const marker = L.marker([pin.lat, pin.lng], { icon }).addTo(map);
-  marker.on('add', () => {
-    const el = marker.getElement().querySelector('.pin-marker');
-    if (!el) return;
+  const el = marker.getElement() && marker.getElement().querySelector('.pin-marker');
+  if (el) {
     if (seenPins.has(pin.id)) el.classList.add('seen');
     const img = document.createElement('img'); img.src = avatarUrl || '';
     const span = document.createElement('span'); span.className = 'pin-label'; span.textContent = label;
@@ -60,7 +59,7 @@ function addPinToMap(pin, photoUrl, author, avatarUrl, reactions) {
       const thumb = document.createElement('img'); thumb.className = 'pin-thumb'; thumb.src = photoUrl;
       el.appendChild(thumb);
     }
-  });
+  }
   marker.on('popupopen', () => {
     markSeen(pin.id);
     const el = marker.getElement() && marker.getElement().querySelector('.pin-marker');
