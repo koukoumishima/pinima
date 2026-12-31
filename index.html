@@ -24,6 +24,7 @@
   <div id="auth-box">
     <span id="auth-status">未ログイン</span>
     <button id="auth-google">Googleでログイン</button>
+    <button id="account-button" hidden>アカウント</button>
     <button id="auth-logout" hidden>ログアウト</button>
   </div>
 
@@ -32,6 +33,24 @@
     <span>表示名を決めてください</span>
     <input id="profile-name" type="text" placeholder="例: こうすけ" maxlength="30">
     <button id="profile-save">保存</button>
+  </div>
+
+  <!-- アカウント管理 -->
+  <div id="account-panel" hidden>
+    <div id="account-head">
+      <img id="account-avatar" alt="">
+      <div>
+        <div id="account-name"></div>
+        <div id="account-email"></div>
+      </div>
+      <button id="account-close">閉じる</button>
+    </div>
+    <label>表示名 <input id="account-name-input" type="text" maxlength="30"></label>
+    <label id="account-avatar-label" for="account-avatar-input">アイコンを選ぶ</label>
+    <input id="account-avatar-input" type="file" accept="image/*">
+    <button id="account-save">保存</button>
+    <div id="account-friends-title">友達</div>
+    <div id="account-friends"></div>
   </div>
 
   <!-- 友達まわり -->

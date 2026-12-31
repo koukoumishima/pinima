@@ -29,3 +29,19 @@ html, body { margin:0; padding:0; height:100%; font-family: system-ui, -apple-sy
 #profile-name{font-size:15px;padding:7px 10px;border:1px solid #ccc;border-radius:8px;}
 #profile-save,#invite-accept{border:none;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;background:#2b6cb0;color:#fff;}
 #invite-decline{border:none;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;background:#eee;color:#333;}
+
+#account-panel{position:fixed;top:76px;right:12px;z-index:1300;background:#fff;padding:16px;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.3);width:min(320px,92vw);display:flex;flex-direction:column;gap:10px;font-size:14px;}
+#account-panel[hidden]{display:none;}
+#account-head{display:flex;gap:10px;align-items:center;}
+#account-avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#e8f1fa;}
+#account-name{font-weight:800;font-size:16px;}
+#account-email{font-size:12px;color:#777;word-break:break-all;}
+#account-close{margin-left:auto;border:none;background:#eee;border-radius:999px;padding:6px 10px;cursor:pointer;}
+#account-name-input{width:100%;box-sizing:border-box;font-size:15px;padding:8px 10px;border:1px solid #ccc;border-radius:8px;margin-top:4px;}
+#account-avatar-label{border:1px solid #ccc;border-radius:999px;padding:8px 12px;cursor:pointer;text-align:center;}
+#account-avatar-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;}
+#account-save{border:none;border-radius:10px;padding:10px;font-weight:800;cursor:pointer;background:#2b6cb0;color:#fff;}
+#account-friends-title{font-weight:800;margin-top:4px;}
+.account-friend{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #eee;}
+.account-friend img{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#e8f1fa;}
+.account-friend button{margin-left:auto;border:none;background:#fdecec;color:#b02b2b;border-radius:999px;padding:5px 10px;cursor:pointer;font-size:12px;}

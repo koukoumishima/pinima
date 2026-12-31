@@ -213,10 +213,13 @@ function renderAuth() {
     authStatus.textContent = currentUser.email;
     authGoogleBtn.hidden = true;
     authLogoutBtn.hidden = false;
+    document.getElementById('account-button').hidden = false;
   } else {
     authStatus.textContent = '未ログイン';
     authGoogleBtn.hidden = false;
     authLogoutBtn.hidden = true;
+    document.getElementById('account-button').hidden = true;
+    document.getElementById('account-panel').hidden = true;
   }
 }
 
@@ -328,4 +331,68 @@ authGoogleBtn.addEventListener('click', async () => {
     options: { redirectTo: window.location.href }
   });
   if (error) authStatus.textContent = 'Googleログインに失敗しました: ' + error.message;
+});
+
+// ---- アカウント管理 ----
+let myProfile = null;
+async function signedAvatarUrl(path) {
+  if (!path) return '';
+  const { data } = await supabaseClient.storage.from('avatars').createSignedUrl(path, 3600);
+  return data ? data.signedUrl : '';
+}
+async function openAccount() {
+  const panel = document.getElementById('account-panel');
+  panel.hidden = false;
+  document.getElementById('account-email').textContent = currentUser.email;
+  const { data } = await supabaseClient.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
+  myProfile = data;
+  document.getElementById('account-name').textContent = data ? data.display_name : '未設定';
+  document.getElementById('account-name-input').value = data ? data.display_name : '';
+  document.getElementById('account-avatar').src = await signedAvatarUrl(data && data.avatar_path);
+  renderAccountFriends();
+}
+async function renderAccountFriends() {
+  const box = document.getElementById('account-friends');
+  box.textContent = '';
+  const { data: friendships } = await supabaseClient.from('friendships').select('*').eq('status', 'accepted');
+  if (!friendships || !friendships.length) { box.textContent = 'まだ友達がいません'; return; }
+  const ids = friendships.map(f => f.requester_id === currentUser.id ? f.addressee_id : f.requester_id);
+  const { data: profiles } = await supabaseClient.from('profiles').select('*').in('id', ids);
+  for (const f of friendships) {
+    const fid = f.requester_id === currentUser.id ? f.addressee_id : f.requester_id;
+    const p = (profiles || []).find(x => x.id === fid);
+    const row = document.createElement('div'); row.className = 'account-friend';
+    const img = document.createElement('img'); img.src = await signedAvatarUrl(p && p.avatar_path);
+    const name = document.createElement('span'); name.textContent = p ? p.display_name : '名前未設定';
+    const btn = document.createElement('button'); btn.textContent = '切断';
+    btn.addEventListener('click', async () => {
+      if (!confirm(name.textContent + ' との接続を切りますか？')) return;
+      await supabaseClient.from('friendships').delete()
+        .or('and(requester_id.eq.' + f.requester_id + ',addressee_id.eq.' + f.addressee_id + ')');
+      renderAccountFriends(); loadFriends(); loadPins();
+    });
+    row.append(img, name, btn); box.appendChild(row);
+  }
+}
+document.getElementById('account-button').addEventListener('click', openAccount);
+document.getElementById('account-close').addEventListener('click', () => {
+  document.getElementById('account-panel').hidden = true;
+});
+document.getElementById('account-save').addEventListener('click', async () => {
+  const name = document.getElementById('account-name-input').value.trim();
+  if (!name) return;
+  let avatarPath = myProfile ? myProfile.avatar_path : null;
+  const file = document.getElementById('account-avatar-input').files[0];
+  if (file) {
+    const blob = await shrinkPhoto(file);
+    avatarPath = currentUser.id + '/avatar.jpg';
+    const { error } = await supabaseClient.storage.from('avatars')
+      .upload(avatarPath, blob, { contentType: 'image/jpeg', upsert: true });
+    if (error) { statusEl.textContent = 'アイコンの保存に失敗しました: ' + error.message; return; }
+  }
+  const { error } = await supabaseClient.from('profiles')
+    .upsert({ id: currentUser.id, display_name: name, avatar_path: avatarPath });
+  if (error) { statusEl.textContent = '保存に失敗しました: ' + error.message; return; }
+  statusEl.textContent = 'アカウントを保存しました';
+  openAccount(); loadFriends();
 });
