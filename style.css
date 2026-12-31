@@ -75,3 +75,18 @@ html, body {
 }
 #composer-post { background: #2b6cb0; color: #fff; }
 #composer-cancel { background: #eee; color: #333; }
+
+/* 開発用ボタン */
+#dev-jump {
+  position: fixed;
+  left: 12px;
+  bottom: 24px;
+  z-index: 1000;
+  background: rgba(255,255,255,0.92);
+  color: #333;
+  border: 1px solid #ccc;
+  padding: 10px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  cursor: pointer;
+}

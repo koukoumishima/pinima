@@ -70,11 +70,24 @@ function closeComposer() {
 document.getElementById('composer-post').addEventListener('click', () => {
   const text = composerInput.value.trim();
   if (!text) return;
+  // 文字をそのまま渡すとHTMLとして解釈される危険があるので、
+  // textContent（ただの文字として扱う指定）を通してから渡す
+  const popupEl = document.createElement('div');
+  popupEl.textContent = text;
   L.marker([myLat, myLng]).addTo(map)
-    .bindPopup(text)
+    .bindPopup(popupEl)
     .openPopup();
   closeComposer();
 });
 
 // 「やめる」が押されたら閉じるだけ
 document.getElementById('composer-cancel').addEventListener('click', closeComposer);
+
+// 開発用：現在地の代わりに駒場の座標を使う
+// 自宅の正確な位置をテスト投稿しないための安全策
+document.getElementById('dev-jump').addEventListener('click', () => {
+  myLat = 35.6595;
+  myLng = 139.6845;
+  map.setView([myLat, myLng], 16);
+  statusEl.textContent = '開発用：駒場の座標を使っています';
+});
