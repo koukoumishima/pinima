@@ -1,0 +1,11 @@
+/* 画面の端の余白をなくして、地図を画面いっぱいに広げる */
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+#map {
+  height: 100%;
+  width: 100%;
+}
