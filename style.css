@@ -45,3 +45,16 @@ html, body { margin:0; padding:0; height:100%; font-family: system-ui, -apple-sy
 .account-friend{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #eee;}
 .account-friend img{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#e8f1fa;}
 .account-friend button{margin-left:auto;border:none;background:#fdecec;color:#b02b2b;border-radius:999px;padding:5px 10px;cursor:pointer;font-size:12px;}
+
+#composer{flex-wrap:wrap;}
+#composer-chips{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;}
+#composer-chips button{border:1px solid #cbd5e0;background:#f7fafc;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;font-weight:600;}
+.pin-marker{background:#2b6cb0;color:#fff;border:2px solid #fff;border-radius:999px;padding:3px 8px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35);text-align:center;}
+.pin-marker.photo{background:#6b46c1;}
+.pin-popup-head{display:flex;gap:8px;align-items:center;margin-bottom:6px;}
+.pin-popup-head img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#e8f1fa;}
+.pin-popup-name{font-weight:800;}
+.pin-popup-time{font-size:11px;color:#888;}
+.pin-reactions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.pin-reactions button{border:1px solid #cbd5e0;background:#fff;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;}
+.pin-delete{margin-top:8px;border:none;background:#fdecec;color:#b02b2b;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:12px;}

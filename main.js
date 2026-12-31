@@ -23,45 +23,102 @@ const supabaseClient = supabase.createClient(
   'sb_publishable_TV0-DiboWmoNrepUkyReLQ_efnHXUfT'
 );
 
-// ピンを地図に置く共通処理
-function addPinToMap(lat, lng, text, photoUrl) {
-  const popupEl = document.createElement('div');
-  popupEl.textContent = text;
+// 経過時間を「12分前」の形にする
+function timeAgo(iso) {
+  const min = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+  if (min < 1) return 'たった今';
+  if (min < 60) return min + '分前';
+  return Math.floor(min / 60) + '時間前';
+}
+
+// ピンを地図に置く。ラベルで一目で分かるようにする
+function addPinToMap(pin, photoUrl, author, avatarUrl, reactions) {
+  const label = pin.body ? pin.body.slice(0, 8) : '写真';
+  const icon = L.divIcon({
+    className: '',
+    html: '<div class="pin-marker' + (pin.photo_path ? ' photo' : '') + '"></div>',
+    iconSize: null
+  });
+  const marker = L.marker([pin.lat, pin.lng], { icon }).addTo(map);
+  marker.on('add', () => {
+    const el = marker.getElement().querySelector('.pin-marker');
+    if (el) el.textContent = label;
+  });
+  const div = document.createElement('div');
+  const head = document.createElement('div'); head.className = 'pin-popup-head';
+  const img = document.createElement('img'); img.src = avatarUrl || '';
+  const nameWrap = document.createElement('div');
+  const name = document.createElement('div'); name.className = 'pin-popup-name';
+  name.textContent = author ? author.display_name : '名前未設定';
+  const time = document.createElement('div'); time.className = 'pin-popup-time';
+  time.textContent = timeAgo(pin.created_at);
+  nameWrap.append(name, time); head.append(img, nameWrap); div.appendChild(head);
+  const body = document.createElement('div'); body.textContent = pin.body; div.appendChild(body);
   if (photoUrl) {
-    const img = document.createElement('img');
-    img.src = photoUrl;
-    img.className = 'pin-photo';
-    popupEl.appendChild(img);
+    const pimg = document.createElement('img'); pimg.src = photoUrl; pimg.className = 'pin-photo';
+    div.appendChild(pimg);
   }
-  const marker = L.marker([lat, lng]).addTo(map)
-    .bindPopup(popupEl);
+  const kinds = [['tasukatta','助かった'],['wakaru','わかる'],['imaiku','今行く']];
+  const rbox = document.createElement('div'); rbox.className = 'pin-reactions';
+  for (const [kind, labelText] of kinds) {
+    const count = (reactions || []).filter(r => r.pin_id === pin.id && r.kind === kind).length;
+    const btn = document.createElement('button');
+    btn.textContent = labelText + (count ? ' ' + count : '');
+    btn.addEventListener('click', async () => {
+      const mine = (reactions || []).some(r => r.pin_id === pin.id && r.kind === kind && currentUser && r.user_id === currentUser.id);
+      if (mine) await supabaseClient.from('reactions').delete().eq('pin_id', pin.id).eq('kind', kind).eq('user_id', currentUser.id);
+      else await supabaseClient.from('reactions').insert({ pin_id: pin.id, user_id: currentUser.id, kind });
+      loadPins();
+    });
+    rbox.appendChild(btn);
+  }
+  div.appendChild(rbox);
+  if (currentUser && pin.user_id === currentUser.id) {
+    const del = document.createElement('button'); del.className = 'pin-delete'; del.textContent = 'このピンを消す';
+    del.addEventListener('click', async () => {
+      await supabaseClient.from('pins').delete().eq('id', pin.id);
+      loadPins();
+    });
+    div.appendChild(del);
+  }
+  marker.bindPopup(div);
   pinMarkers.push(marker);
   return marker;
 }
 
-// 保存済みのピンを読み込んで地図に置く
-// async / await は「返事が来るまで待ってから次へ進む」書き方
 let pinMarkers = [];
 async function loadPins() {
   for (const m of pinMarkers) map.removeLayer(m);
   pinMarkers = [];
   const { data, error } = await supabaseClient
-    .from('pins')
-    .select('*')
-    .gt('expires_at', new Date().toISOString());
+    .from('pins').select('*').gt('expires_at', new Date().toISOString());
   if (error) {
-    // 未ログインでは読めないのが正常。ログインを促す表示にする
     statusEl.textContent = currentUser ? 'ピンの読み込みに失敗しました' : 'ログインすると友達のピンが見えます';
     return;
   }
+  if (currentUser && data.length === 0) statusEl.textContent = 'まだ今日のピンはありません';
   const paths = data.filter(p => p.photo_path).map(p => p.photo_path);
   const urlByPath = {};
   if (paths.length) {
     const { data: signed } = await supabaseClient.storage.from('pin-photos').createSignedUrls(paths, 3600);
     (signed || []).forEach(s => { if (s.signedUrl) urlByPath[s.path] = s.signedUrl; });
   }
+  const authorIds = [...new Set(data.map(p => p.user_id).filter(Boolean))];
+  let profiles = [];
+  if (authorIds.length) {
+    const res = await supabaseClient.from('profiles').select('*').in('id', authorIds);
+    profiles = res.data || [];
+  }
+  const avatarById = {};
+  for (const p of profiles) {
+    if (p.avatar_path) {
+      const { data: signed } = await supabaseClient.storage.from('avatars').createSignedUrl(p.avatar_path, 3600);
+      if (signed) avatarById[p.id] = signed.signedUrl;
+    }
+  }
+  const { data: reactions } = await supabaseClient.from('reactions').select('*');
   for (const pin of data) {
-    addPinToMap(pin.lat, pin.lng, pin.body, urlByPath[pin.photo_path]);
+    addPinToMap(pin, urlByPath[pin.photo_path], profiles.find(p => p.id === pin.user_id), avatarById[pin.user_id], reactions || []);
   }
 }
 
@@ -117,6 +174,9 @@ const composer = document.getElementById('composer');
 const composerInput = document.getElementById('composer-input');
 const composerPhoto = document.getElementById('composer-photo');
 const composerPhotoName = document.getElementById('composer-photo-name');
+document.querySelectorAll('#composer-chips button').forEach(btn => {
+  btn.addEventListener('click', () => { composerInput.value = btn.dataset.chip; });
+});
 composerPhoto.addEventListener('change', () => {
   composerPhotoName.textContent = composerPhoto.files[0] ? '写真あり' : '';
 });

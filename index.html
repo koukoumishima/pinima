@@ -74,6 +74,13 @@
 
   <!-- 一言の入力欄（最初は隠れている） -->
   <div id="composer" hidden>
+    <div id="composer-chips">
+      <button data-chip="ガラガラ">ガラガラ</button>
+      <button data-chip="やや混み">やや混み</button>
+      <button data-chip="満席">満席</button>
+      <button data-chip="今ここ">今ここ</button>
+      <button data-chip="試合中">試合中</button>
+    </div>
     <input id="composer-input" type="text" placeholder="一言どうぞ（写真だけでもOK）" maxlength="100">
     <label id="composer-photo-label" for="composer-photo">写真</label><input id="composer-photo" type="file" accept="image/*">
     <span id="composer-photo-name"></span>
