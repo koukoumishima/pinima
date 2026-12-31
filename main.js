@@ -1,7 +1,7 @@
 // 地図を作る。'map' は index.html で付けた名前札（id）
 // setView([緯度, 経度], ズーム) で、最初にどこをどれくらい寄って見せるか決める
 // ここは駒場キャンパスあたり、ズーム16（キャンパスが見えるくらい）
-const map = L.map('map').setView([35.6595, 139.6845], 0);
+const map = L.map('map').setView([35.6595, 139.6845], 16);
 
 // 地図の絵（タイル）を OpenStreetMap から読み込む
 // {z}/{x}/{y} は Leaflet が自動で埋めてくれる
@@ -42,7 +42,8 @@ async function loadPins() {
     .select('*')
     .gt('expires_at', new Date().toISOString());
   if (error) {
-    statusEl.textContent = 'ピンの読み込みに失敗しました';
+    // 未ログインでは読めないのが正常。ログインを促す表示にする
+    statusEl.textContent = currentUser ? 'ピンの読み込みに失敗しました' : 'ログインすると友達のピンが見えます';
     return;
   }
   for (const pin of data) {
@@ -88,6 +89,10 @@ const composerInput = document.getElementById('composer-input');
 // ボタンが押されたら入力欄を開く
 // addEventListener は「この出来事が起きたら、この関数を呼んで」という予約
 document.getElementById('pin-button').addEventListener('click', () => {
+  if (!currentUser) {
+    statusEl.textContent = 'ピンを置くにはログインが必要です';
+    return;
+  }
   if (myLat === null) {
     statusEl.textContent = '現在地がまだ取れていません';
     return;
