@@ -175,7 +175,7 @@ navigator.geolocation.getCurrentPosition(
     myLng = lng;
 
     // 現在地に印を置く
-    L.marker([lat, lng]).addTo(map);
+    L.marker([lat, lng], { icon: L.divIcon({ className: '', html: '<div class="my-location-dot"></div>', iconSize: [0,0], iconAnchor: [0,0] }) }).addTo(map);
 
     // 地図を現在地へ寄せる
     map.setView([lat, lng], 16);
@@ -247,7 +247,7 @@ document.getElementById('pin-button').addEventListener('click', () => {
   if (window.__adjustMarker) map.removeLayer(window.__adjustMarker);
   if (window.__adjustCircle) map.removeLayer(window.__adjustCircle);
   window.__adjustCircle = L.circle([myLat, myLng], { radius: 100, color: '#475569', dashArray: '6 6', weight: 1.5, fillColor: '#63b3ed', fillOpacity: 0.18 }).addTo(map);
-  window.__adjustMarker = L.marker([myLat, myLng], { draggable: true }).addTo(map);
+  window.__adjustMarker = L.marker([myLat, myLng], { draggable: true, icon: L.divIcon({ className: '', html: '<div class="post-point"></div>', iconSize: [0,0], iconAnchor: [0,0] }) }).addTo(map);
   map.fitBounds(window.__adjustCircle.getBounds(), { padding: [40, 40] });
   window.__mapTapHandler = (e) => {
     if (map.distance([myLat, myLng], e.latlng) <= 100) window.__adjustMarker.setLatLng(e.latlng);
