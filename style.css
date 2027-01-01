@@ -214,3 +214,6 @@ body.locating .pin-marker{opacity:.28;pointer-events:none;}
 #composer-post:disabled{opacity:.35;filter:grayscale(.4);}
 #friends-box,#account-panel{box-shadow:0 0 0 100vmax rgba(15,23,42,.22),0 8px 28px rgba(0,0,0,.28);}
 .leaflet-popup-content{max-height:62vh;overflow:auto;}
+
+#composer{overflow-y:auto;}
+#composer-input{height:auto;min-height:120px;max-height:50vh;overflow-y:auto;}

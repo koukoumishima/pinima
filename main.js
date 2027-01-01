@@ -619,7 +619,11 @@ function updateComposerState() {
   if (count) count.textContent = composerInput.value.length + '/200';
   document.getElementById('composer-post').disabled = !composerInput.value.trim() && !composerPhoto.files[0];
 }
-composerInput.addEventListener('input', updateComposerState);
+composerInput.addEventListener('input', () => {
+  composerInput.style.height = 'auto';
+  composerInput.style.height = composerInput.scrollHeight + 'px';
+  updateComposerState();
+});
 document.getElementById('composer-preview-remove').addEventListener('click', () => {
   composerPhoto.value = '';
   document.getElementById('composer-preview-wrap').hidden = true;
