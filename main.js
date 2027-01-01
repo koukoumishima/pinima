@@ -566,7 +566,7 @@ document.getElementById('account-save').addEventListener('click', async () => {
   if (error) { statusEl.textContent = '保存に失敗しました: ' + error.message; return; }
   statusEl.textContent = 'アカウントを保存しました';
   document.getElementById('account-avatar-input').value = '';
-  openAccount(); loadFriends();
+  openAccount(); loadFriends(); loadPins();
 });
 
 // 下のナビでページ切り替え
