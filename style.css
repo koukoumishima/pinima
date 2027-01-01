@@ -195,3 +195,6 @@ body.locating .pin-marker{opacity:.28;pointer-events:none;}
 .my-location-dot{width:18px;height:18px;border-radius:50%;background:#2b6cb0;border:3px solid #fff;box-shadow:0 0 0 6px rgba(43,108,176,.25),0 2px 8px rgba(0,0,0,.3);transform:translate(-50%,-50%);}
 .post-point{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:translate(-50%,-100%) rotate(-45deg);background:linear-gradient(120deg,#2b4c7e,#e8734a);border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.3);}
 .post-point::after{content:'';position:absolute;inset:7px;border-radius:50%;background:#fff;}
+
+#composer{padding-top:64px;}
+#composer-cancel{position:absolute;top:12px;left:12px;right:auto;z-index:5;background:#f1f3f4;border-radius:50%;width:44px;height:44px;}
