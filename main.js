@@ -247,8 +247,15 @@ document.getElementById('pin-button').addEventListener('click', () => {
   document.getElementById('location-confirm').hidden = false;
   document.body.classList.add('locating');
   if (window.__adjustMarker) map.removeLayer(window.__adjustMarker);
-  window.__adjustMarker = L.marker([myLat, myLng], { draggable: true }).addTo(map)
-    .bindPopup('ドラッグで位置を微調整（100m以内）').openPopup();
+  if (window.__adjustCircle) map.removeLayer(window.__adjustCircle);
+  window.__adjustCircle = L.circle([myLat, myLng], { radius: 100, color: '#2b6cb0', weight: 1.5, fillColor: '#63b3ed', fillOpacity: 0.18 }).addTo(map);
+  window.__adjustMarker = L.marker([myLat, myLng], { draggable: true }).addTo(map);
+  map.fitBounds(window.__adjustCircle.getBounds(), { padding: [40, 40] });
+  window.__mapTapHandler = (e) => {
+    if (map.distance([myLat, myLng], e.latlng) <= 100) window.__adjustMarker.setLatLng(e.latlng);
+    else statusEl.textContent = '青い円の中をタップしてね';
+  };
+  map.on('click', window.__mapTapHandler);
   window.__adjustMarker.on('dragend', () => {
     const pos = window.__adjustMarker.getLatLng();
     const dist = map.distance([myLat, myLng], pos);
@@ -556,6 +563,8 @@ document.getElementById('account-avatar-input').addEventListener('change', (e) =
 });
 
 document.getElementById('location-next').addEventListener('click', () => {
+  if (window.__adjustCircle) { map.removeLayer(window.__adjustCircle); window.__adjustCircle = null; }
+  if (window.__mapTapHandler) { map.off('click', window.__mapTapHandler); window.__mapTapHandler = null; }
   document.getElementById('location-confirm').hidden = true;
   document.body.classList.remove('locating');
   composer.hidden = false;
@@ -566,4 +575,6 @@ document.getElementById('location-cancel').addEventListener('click', () => {
   document.getElementById('location-confirm').hidden = true;
   document.body.classList.remove('locating');
   if (window.__adjustMarker) { map.removeLayer(window.__adjustMarker); window.__adjustMarker = null; }
+  if (window.__adjustCircle) { map.removeLayer(window.__adjustCircle); window.__adjustCircle = null; }
+  if (window.__mapTapHandler) { map.off('click', window.__mapTapHandler); window.__mapTapHandler = null; }
 });
