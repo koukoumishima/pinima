@@ -62,6 +62,11 @@ function addPinToMap(pin, photoUrl, author, avatarUrl, reactions) {
     const tip = document.createElement('div'); tip.className = 'pin-tip';
     el.append(bubble, tip);
   }
+  marker.on('click', () => {
+    markSeen(pin.id);
+    const el = marker.getElement() && marker.getElement().querySelector('.pin-marker');
+    if (el) el.classList.add('seen');
+  });
   marker.on('popupopen', () => {
     markSeen(pin.id);
     const el = marker.getElement() && marker.getElement().querySelector('.pin-marker');
