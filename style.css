@@ -178,3 +178,7 @@ body.composing #pin-button,body.composing #bottom-nav,body.composing #dev-jump{d
 #location-next{border:none;border-radius:999px;padding:10px 20px;font-weight:700;color:#fff;background:linear-gradient(120deg,#2b4c7e,#e8734a);cursor:pointer;}
 #location-cancel{border:none;background:#f1f3f4;border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer;}
 body.locating #pin-button,body.locating #bottom-nav{display:none;}
+
+#composer-input{resize:none;line-height:1.6;font-family:inherit;outline:none;}
+#composer-preview{order:6;flex-basis:100%;max-height:46vh;object-fit:cover;border-radius:18px;width:100%;}
+.pin-popup-body{white-space:pre-wrap;}

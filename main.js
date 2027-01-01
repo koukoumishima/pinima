@@ -76,7 +76,7 @@ function addPinToMap(pin, photoUrl, author, avatarUrl, reactions) {
   const time = document.createElement('div'); time.className = 'pin-popup-time';
   time.textContent = timeAgo(pin.created_at);
   nameWrap.append(name, time); head.append(img, nameWrap); div.appendChild(head);
-  const body = document.createElement('div'); body.textContent = pin.body; div.appendChild(body);
+  const body = document.createElement('div'); body.className='pin-popup-body'; body.textContent = pin.body; div.appendChild(body);
   if (photoUrl) {
     const pimg = document.createElement('img'); pimg.src = photoUrl; pimg.className = 'pin-photo';
     div.appendChild(pimg);
@@ -227,7 +227,10 @@ const composerInput = document.getElementById('composer-input');
 const composerPhoto = document.getElementById('composer-photo');
 const composerPhotoName = document.getElementById('composer-photo-name');
 composerPhoto.addEventListener('change', () => {
-  composerPhotoName.textContent = composerPhoto.files[0] ? '写真あり' : '';
+  composerPhotoName.textContent = '';
+  const preview = document.getElementById('composer-preview');
+  if (composerPhoto.files[0]) { preview.src = URL.createObjectURL(composerPhoto.files[0]); preview.hidden = false; }
+  else preview.hidden = true;
 });
 
 // ボタンが押されたら入力欄を開く
