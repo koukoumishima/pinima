@@ -175,8 +175,7 @@ navigator.geolocation.getCurrentPosition(
     myLng = lng;
 
     // 現在地に印を置く
-    L.marker([lat, lng]).addTo(map)
-      .openPopup();
+    L.marker([lat, lng]).addTo(map);
 
     // 地図を現在地へ寄せる
     map.setView([lat, lng], 16);
