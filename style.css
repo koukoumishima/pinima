@@ -217,3 +217,4 @@ body.locating .pin-marker{opacity:.28;pointer-events:none;}
 
 #composer{overflow-y:auto;}
 #composer-input{height:auto;min-height:120px;max-height:50vh;overflow-y:auto;}
+#status{z-index:2000;}

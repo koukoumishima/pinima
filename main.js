@@ -553,7 +553,9 @@ document.getElementById('account-save').addEventListener('click', async () => {
   let avatarPath = myProfile ? myProfile.avatar_path : null;
   const file = document.getElementById('account-avatar-input').files[0];
   if (file) {
-    const blob = await shrinkPhoto(file);
+    let blob;
+    try { blob = await shrinkPhoto(file); }
+    catch (e) { statusEl.textContent = e.message; return; }
     avatarPath = currentUser.id + '/avatar-' + Date.now() + '.jpg';
     const { error } = await supabaseClient.storage.from('avatars')
       .upload(avatarPath, blob, { contentType: 'image/jpeg', upsert: true });
@@ -563,6 +565,7 @@ document.getElementById('account-save').addEventListener('click', async () => {
     .upsert({ id: currentUser.id, display_name: name, avatar_path: avatarPath });
   if (error) { statusEl.textContent = '保存に失敗しました: ' + error.message; return; }
   statusEl.textContent = 'アカウントを保存しました';
+  document.getElementById('account-avatar-input').value = '';
   openAccount(); loadFriends();
 });
 
