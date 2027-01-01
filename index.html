@@ -82,7 +82,7 @@
 
   <!-- 一言の入力欄（最初は隠れている） -->
   <div id="composer" hidden>
-    <textarea id="composer-input" placeholder="今どう？" maxlength="200" rows="6"></textarea><img id="composer-preview" hidden alt="">
+    <textarea id="composer-input" placeholder="今どう？" maxlength="200" rows="6"></textarea><div id="composer-preview-wrap" hidden><img id="composer-preview" alt=""><button id="composer-preview-remove" aria-label="写真を外す">×</button></div><div id="composer-count">0/200</div>
     <label id="composer-photo-label" for="composer-photo" aria-label="写真"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 17l5.5-5.5 3.5 3.5 3-3 4 5"/></svg></label><input id="composer-photo" type="file" accept="image/*">
     <span id="composer-photo-name"></span>
     <button id="composer-post" aria-label="投稿"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></button>

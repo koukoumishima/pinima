@@ -243,8 +243,10 @@ const composerPhotoName = document.getElementById('composer-photo-name');
 composerPhoto.addEventListener('change', () => {
   composerPhotoName.textContent = '';
   const preview = document.getElementById('composer-preview');
-  if (composerPhoto.files[0]) { preview.src = URL.createObjectURL(composerPhoto.files[0]); preview.hidden = false; }
-  else preview.hidden = true;
+  const wrap = document.getElementById('composer-preview-wrap');
+  if (composerPhoto.files[0]) { preview.src = URL.createObjectURL(composerPhoto.files[0]); wrap.hidden = false; }
+  else wrap.hidden = true;
+  updateComposerState();
 });
 
 // ボタンが押されたら入力欄を開く
@@ -611,3 +613,16 @@ function switchToMap() {
 document.getElementById('account-avatar').addEventListener('click', () => {
   document.getElementById('account-avatar-input').click();
 });
+
+function updateComposerState() {
+  const count = document.getElementById('composer-count');
+  if (count) count.textContent = composerInput.value.length + '/200';
+  document.getElementById('composer-post').disabled = !composerInput.value.trim() && !composerPhoto.files[0];
+}
+composerInput.addEventListener('input', updateComposerState);
+document.getElementById('composer-preview-remove').addEventListener('click', () => {
+  composerPhoto.value = '';
+  document.getElementById('composer-preview-wrap').hidden = true;
+  updateComposerState();
+});
+updateComposerState();
