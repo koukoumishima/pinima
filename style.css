@@ -218,3 +218,11 @@ body.locating .pin-marker{opacity:.28;pointer-events:none;}
 #composer{overflow-y:auto;}
 #composer-input{height:auto;min-height:120px;max-height:50vh;overflow-y:auto;}
 #status{z-index:2000;}
+
+#composer-cancel,#composer-post{position:fixed;top:12px;z-index:60;}
+#composer-cancel{left:12px;}
+#composer-post{right:12px;}
+#composer-input{scrollbar-width:none;border:none;outline:none;resize:none;}
+#composer-input::-webkit-scrollbar{display:none;}
+.leaflet-control-attribution{position:fixed;right:8px;bottom:96px;background:transparent;font-size:9px;opacity:.55;}
+#account-avatar{box-shadow:0 0 0 1px rgba(15,23,42,.12);}
