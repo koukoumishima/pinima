@@ -154,7 +154,7 @@ async function loadPins() {
     ...c,
     authorName: (commentProfiles.find(p => p.id === c.user_id) || {}).display_name || '名前未設定'
   }));
-  for (const pin of data) {
+  for (const pin of data.filter(p => !window.__friendFilter || p.user_id === window.__friendFilter)) {
     addPinToMap(pin, urlByPath[pin.photo_path], profiles.find(p => p.id === pin.user_id), avatarById[pin.user_id], reactions || []);
   }
 }
@@ -420,8 +420,25 @@ async function loadFriends() {
     f.requester_id === currentUser.id ? f.addressee_id : f.requester_id);
   const { data: profiles } = await supabaseClient
     .from('profiles').select('*').in('id', friendIds);
-  const names = (profiles || []).map(p => p.display_name);
-  listEl.textContent = '友達: ' + (names.length ? names.join('、') : friendIds.length + '人');
+  const { data: pins } = await supabaseClient.from('pins').select('id,user_id').gt('expires_at', new Date().toISOString());
+  listEl.innerHTML = '';
+  const allBtn = document.createElement('button');
+  allBtn.className = 'friend-row' + (!window.__friendFilter ? ' active' : '');
+  allBtn.textContent = 'みんなの投稿';
+  allBtn.addEventListener('click', () => { window.__friendFilter = null; loadPins(); loadFriends(); switchToMap(); });
+  listEl.appendChild(allBtn);
+  for (const p of (profiles || [])) {
+    const unseen = (pins || []).some(pin => pin.user_id === p.id && !seenPins.has(pin.id));
+    const btn = document.createElement('button');
+    btn.className = 'friend-row' + (unseen ? ' glow' : '') + (window.__friendFilter === p.id ? ' active' : '');
+    btn.textContent = p.display_name;
+    btn.addEventListener('click', () => {
+      window.__friendFilter = p.id;
+      (pins || []).filter(pin => pin.user_id === p.id).forEach(pin => markSeen(pin.id));
+      loadPins(); loadFriends(); switchToMap();
+    });
+    listEl.appendChild(btn);
+  }
 }
 
 // ---- 招待リンク ----
@@ -578,3 +595,7 @@ document.getElementById('location-cancel').addEventListener('click', () => {
   if (window.__adjustCircle) { map.removeLayer(window.__adjustCircle); window.__adjustCircle = null; }
   if (window.__mapTapHandler) { map.off('click', window.__mapTapHandler); window.__mapTapHandler = null; }
 });
+
+function switchToMap() {
+  document.querySelector('#bottom-nav button[data-page="map"]').click();
+}

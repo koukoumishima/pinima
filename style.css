@@ -182,3 +182,7 @@ body.locating #pin-button,body.locating #bottom-nav{display:none;}
 #composer-input{resize:none;line-height:1.6;font-family:inherit;outline:none;}
 #composer-preview{order:6;flex-basis:100%;max-height:46vh;object-fit:cover;border-radius:18px;width:100%;}
 .pin-popup-body{white-space:pre-wrap;}
+
+.friend-row{display:block;width:100%;text-align:left;border:none;background:#f8f9fa;border-radius:14px;padding:13px 16px;margin-top:8px;font-size:15px;font-weight:600;cursor:pointer;}
+.friend-row.active{background:#e8f0fe;color:#2b4c7e;}
+.friend-row.glow{box-shadow:0 0 0 2px #e8734a,0 0 14px rgba(232,115,74,.55);}
