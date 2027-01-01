@@ -198,3 +198,11 @@ body.locating .pin-marker{opacity:.28;pointer-events:none;}
 
 #composer{padding-top:64px;}
 #composer-cancel{position:absolute;top:12px;left:12px;right:auto;z-index:5;background:#f1f3f4;border-radius:50%;width:44px;height:44px;}
+
+.friend-row{background:transparent;border-bottom:1px solid rgba(15,23,42,.06);border-radius:0;padding:14px 4px;margin-top:0;}
+.friend-row.active{background:transparent;color:#e8734a;}
+#invite-button{background:transparent;border:1.5px solid #2b4c7e;color:#2b4c7e;}
+#account-avatar-label{display:none;}
+#account-avatar{cursor:pointer;outline:2px solid #e8734a;outline-offset:2px;}
+#composer-post{position:absolute;top:12px;right:12px;}
+#composer{padding-top:72px;}

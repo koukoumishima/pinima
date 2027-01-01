@@ -343,12 +343,6 @@ document.getElementById('composer-cancel').addEventListener('click', closeCompos
 
 // 開発用：現在地の代わりに駒場の座標を使う
 // 自宅の正確な位置をテスト投稿しないための安全策
-document.getElementById('dev-jump').addEventListener('click', () => {
-  myLat = 35.6595;
-  myLng = 139.6845;
-  map.setView([myLat, myLng], 16);
-  statusEl.textContent = '開発用：駒場の座標を使っています';
-});
 
 // ---- ログイン（メールにリンクを送る方式。パスワード不要） ----
 let currentUser = null;
@@ -613,3 +607,7 @@ document.getElementById('location-cancel').addEventListener('click', () => {
 function switchToMap() {
   document.querySelector('#bottom-nav button[data-page="map"]').click();
 }
+
+document.getElementById('account-avatar').addEventListener('click', () => {
+  document.getElementById('account-avatar-input').click();
+});
