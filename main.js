@@ -554,7 +554,7 @@ document.getElementById('account-save').addEventListener('click', async () => {
   const file = document.getElementById('account-avatar-input').files[0];
   if (file) {
     const blob = await shrinkPhoto(file);
-    avatarPath = currentUser.id + '/avatar.jpg';
+    avatarPath = currentUser.id + '/avatar-' + Date.now() + '.jpg';
     const { error } = await supabaseClient.storage.from('avatars')
       .upload(avatarPath, blob, { contentType: 'image/jpeg', upsert: true });
     if (error) { statusEl.textContent = 'アイコンの保存に失敗しました: ' + error.message; return; }
