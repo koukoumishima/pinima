@@ -248,7 +248,7 @@ document.getElementById('pin-button').addEventListener('click', () => {
   document.body.classList.add('locating');
   if (window.__adjustMarker) map.removeLayer(window.__adjustMarker);
   if (window.__adjustCircle) map.removeLayer(window.__adjustCircle);
-  window.__adjustCircle = L.circle([myLat, myLng], { radius: 100, color: '#2b6cb0', weight: 1.5, fillColor: '#63b3ed', fillOpacity: 0.18 }).addTo(map);
+  window.__adjustCircle = L.circle([myLat, myLng], { radius: 100, color: '#475569', dashArray: '6 6', weight: 1.5, fillColor: '#63b3ed', fillOpacity: 0.18 }).addTo(map);
   window.__adjustMarker = L.marker([myLat, myLng], { draggable: true }).addTo(map);
   map.fitBounds(window.__adjustCircle.getBounds(), { padding: [40, 40] });
   window.__mapTapHandler = (e) => {
@@ -523,7 +523,7 @@ async function renderAccountFriends() {
     const row = document.createElement('div'); row.className = 'account-friend';
     const img = document.createElement('img'); img.src = await signedAvatarUrl(p && p.avatar_path);
     const name = document.createElement('span'); name.textContent = p ? p.display_name : '名前未設定';
-    const btn = document.createElement('button'); btn.textContent = '切断';
+    const btn = document.createElement('button'); btn.textContent = '解除';
     btn.addEventListener('click', async () => {
       if (!confirm(name.textContent + ' との接続を切りますか？')) return;
       await supabaseClient.from('friendships').delete()
