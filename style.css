@@ -171,3 +171,10 @@ body.composing #pin-button,body.composing #bottom-nav,body.composing #dev-jump{d
 #composer-post{order:4;margin-left:auto;width:auto;height:48px;border-radius:999px;padding:0 26px;}
 #composer-post::after{content:'投稿';color:#fff;font-weight:700;margin-left:6px;}
 #composer-cancel{order:1;position:absolute;top:14px;right:14px;}
+
+#location-confirm{position:fixed;left:12px;right:12px;bottom:12px;z-index:1060;display:flex;gap:8px;align-items:center;background:#fff;border-radius:999px;padding:10px 14px;box-shadow:0 8px 28px rgba(0,0,0,.28);font-size:14px;}
+#location-confirm[hidden]{display:none;}
+#location-confirm span{flex:1;}
+#location-next{border:none;border-radius:999px;padding:10px 20px;font-weight:700;color:#fff;background:linear-gradient(120deg,#2b4c7e,#e8734a);cursor:pointer;}
+#location-cancel{border:none;background:#f1f3f4;border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer;}
+body.locating #pin-button,body.locating #bottom-nav{display:none;}

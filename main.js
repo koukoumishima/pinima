@@ -241,9 +241,8 @@ document.getElementById('pin-button').addEventListener('click', () => {
     statusEl.textContent = '現在地がまだ取れていません';
     return;
   }
-  composer.hidden = false;
-  document.body.classList.add('composing');
-  composerInput.focus();
+  document.getElementById('location-confirm').hidden = false;
+  document.body.classList.add('locating');
   if (window.__adjustMarker) map.removeLayer(window.__adjustMarker);
   window.__adjustMarker = L.marker([myLat, myLng], { draggable: true }).addTo(map)
     .bindPopup('ドラッグで位置を微調整（100m以内）').openPopup();
@@ -551,4 +550,17 @@ document.querySelectorAll('#bottom-nav button').forEach(btn => {
 document.getElementById('account-avatar-input').addEventListener('change', (e) => {
   const file = e.target.files[0];
   if (file) document.getElementById('account-avatar').src = URL.createObjectURL(file);
+});
+
+document.getElementById('location-next').addEventListener('click', () => {
+  document.getElementById('location-confirm').hidden = true;
+  document.body.classList.remove('locating');
+  composer.hidden = false;
+  document.body.classList.add('composing');
+  composerInput.focus();
+});
+document.getElementById('location-cancel').addEventListener('click', () => {
+  document.getElementById('location-confirm').hidden = true;
+  document.body.classList.remove('locating');
+  if (window.__adjustMarker) { map.removeLayer(window.__adjustMarker); window.__adjustMarker = null; }
 });
