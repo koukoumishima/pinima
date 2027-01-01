@@ -159,8 +159,19 @@ async function loadPins() {
     ...c,
     authorName: (commentProfiles.find(p => p.id === c.user_id) || {}).display_name || '名前未設定'
   }));
-  for (const pin of data.filter(p => !window.__friendFilter || p.user_id === window.__friendFilter)) {
-    addPinToMap(pin, urlByPath[pin.photo_path], profiles.find(p => p.id === pin.user_id), avatarById[pin.user_id], reactions || []);
+  const visible = data.filter(p => !window.__friendFilter || p.user_id === window.__friendFilter);
+  // 近いピン同士は表示だけ少しずらして扇状に並べる
+  const placed = [];
+  for (const pin of visible) {
+    let displayPin = pin;
+    const near = placed.filter(q => Math.abs(q.lat - pin.lat) < 0.0006 && Math.abs(q.lng - pin.lng) < 0.0006);
+    if (near.length) {
+      const angle = near.length * 2.4;
+      const r = 0.00028 * Math.ceil(near.length / 3);
+      displayPin = { ...pin, lat: pin.lat + Math.sin(angle) * r, lng: pin.lng + Math.cos(angle) * r };
+    }
+    placed.push(displayPin);
+    addPinToMap(displayPin, urlByPath[pin.photo_path], profiles.find(p => p.id === pin.user_id), avatarById[pin.user_id], reactions || []);
   }
 }
 
